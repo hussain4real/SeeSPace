@@ -1,5 +1,13 @@
 # M3 readiness and ownership handoff
 
+## Pricing and account-deletion implementation candidate · 12 November 2026
+
+The sole cloud writer implemented the approved NGN-only sale-total/month/year rules and an atomic shared-team sole-owner account-deletion guard from frozen integrated base `56362c9936d37e8deb958c11409f63252118af8b`. Application commits: `fb13b250fb536e4d13be3698e1d0483a0404f25e` and `7a8e94be861fda5e3255c43cc459f74dd8f9efa3`; final private manifest records the documentation-inclusive head. [Current report, lock protocol, evidence and limits](SeeSpace-M3-Pricing-Account-Review-2026-11-12.md).
+
+Actual reruns: **107 focused tests / 448 assertions; 226 full tests / 1,059 assertions; 4 populated browser regressions**; Pint, PHPStan, frontend formatting/lint, TypeScript and build passed. No new migrations/dependencies. Personal-only deletion remains supported; shared personal-team sole owners are blocked. Account deletion never closes teams automatically. Existing explicit shared-team closure is preserved; no owner-transfer endpoint exists. Production-engine races and broader account/publisher retention remain unproven/open.
+
+**Current gate: independent review before local integration.** D03 pricing is implemented in this candidate; M3 acceptance, publisher identity, unavailable history, asset uniqueness, full lifecycle/audit/media and launch gates remain separate. No public push/PR, merge, deployment, production data or credentials/settings change. The preparation and earlier checkpoints below are historical.
+
 ## Pricing and account-deletion cloud handoff · 12 November 2026
 
 **Authoritative current checkpoint:** Aminu approved **NGN only; sale prices are totals; rent per month or year** and **a sole team owner must transfer ownership or close the team before account deletion**, with thumbs-up and **“yes”**. Source: coordinator thread `01a1a77a-6f67-7714-98c1-610ab2606021`, 12 November 2026. Prior D03 recommendations/empty-allowlist policy blocks below are historical. Approval is now recorded; implementation is still pending.

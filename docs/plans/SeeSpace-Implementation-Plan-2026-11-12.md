@@ -8,7 +8,15 @@ Build SeeSpace entirely in Codex, including visual design, frontend and applicat
 
 The first product is a Nigeria-first public property marketplace. Anyone can browse houses and land for rent or sale without signing in. Publishers maintain inventory, moderators control publication, and seekers send nonbinding enquiries. Property management follows separately. Keep the property asset distinct from its public advertisement so later private records do not contaminate public responses.
 
-### Current checkpoint: approved pricing/ownership rules; private cloud handoff
+## Pricing and account-deletion implementation candidate · 12 November 2026
+
+The sole cloud writer implemented the approved NGN-only sale-total/month/year rules and an atomic shared-team sole-owner account-deletion guard from frozen integrated base `56362c9936d37e8deb958c11409f63252118af8b`. Application commits: `fb13b250fb536e4d13be3698e1d0483a0404f25e` and `7a8e94be861fda5e3255c43cc459f74dd8f9efa3`; final private manifest records the documentation-inclusive head. [Current report, lock protocol, evidence and limits](SeeSpace-M3-Pricing-Account-Review-2026-11-12.md).
+
+Actual reruns: **107 focused tests / 448 assertions; 226 full tests / 1,059 assertions; 4 populated browser regressions**; Pint, PHPStan, frontend formatting/lint, TypeScript and build passed. No new migrations/dependencies. Personal-only deletion remains supported; shared personal-team sole owners are blocked. Account deletion never closes teams automatically. Existing explicit shared-team closure is preserved; no owner-transfer endpoint exists. Production-engine races and broader account/publisher retention remain unproven/open.
+
+**Current gate: independent review before local integration.** D03 pricing is implemented in this candidate; M3 acceptance, publisher identity, unavailable history, asset uniqueness, full lifecycle/audit/media and launch gates remain separate. No public push/PR, merge, deployment, production data or credentials/settings change. The preparation and earlier checkpoints below are historical.
+
+### Historical preparation checkpoint: approved pricing/ownership rules; private cloud handoff
 
 Aminu selected **A / Open Courtyard on 12 November 2026** and authorized the next frontend-only prototype stage. Its spacious, photography-led identity is the selected visual direction. This selection does not settle D01–D12. M2 is implemented and locally validated on `feat/open-courtyard-prototype`, based on `0109882c7895ad9e46f6e10bad6e9a0aa7168f71`. Public draft PR #1 remains the separately authorized M1 documentation/design delivery. No broader M2 publication, merge or deployment is authorized. **Aminu accepted the six-refinement M2 prototype on 12 November 2026: “i love it, please proceed”. Accepted implementation: `24395a5af8f299ad23866f6ac29d1cd6b06aa64b`. The next milestone is M3; its schema, authority and privacy gates remain in force.**
 

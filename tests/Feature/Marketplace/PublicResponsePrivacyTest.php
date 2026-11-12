@@ -31,8 +31,8 @@ function privacyInventory(): array
         'approved_at' => now()->subMinute(),
     ]);
     $listing->forceFill(['public_revision_id' => $revision->id])->save();
-    ListingRevision::factory()->for($listing)->create(['title' => 'PRIVATE-PENDING-TITLE', 'description' => 'PRIVATE-PENDING-DESCRIPTION']);
-    ListingRevision::factory()->create(['title' => 'PRIVATE-DRAFT-TITLE']);
+    ListingRevision::factory()->for($listing)->create(['title' => 'PRIVATE-PENDING-TITLE', 'description' => 'PRIVATE-PENDING-DESCRIPTION', 'currency' => 'NGN', 'rental_period' => 'month']);
+    ListingRevision::factory()->create(['title' => 'PRIVATE-DRAFT-TITLE', 'currency' => 'NGN', 'rental_period' => 'month']);
     $viewer = User::factory()->create(['name' => 'PRIVATE-VIEWER-NAME', 'email' => 'private-viewer@example.test']);
     $team = Team::factory()->create(['name' => 'PRIVATE-TEAM-NAME']);
     $team->members()->attach($viewer, ['role' => 'owner']);

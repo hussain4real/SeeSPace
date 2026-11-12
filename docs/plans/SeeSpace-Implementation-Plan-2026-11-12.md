@@ -1,6 +1,6 @@
 # SeeSpace implementation plan
 
-Version 1.7 • 12 November 2026 • Planning baseline, orchestration map and selected-direction prototype tracking for Aminu
+Version 1.8 • 12 November 2026 • Planning baseline, orchestration map and selected-direction prototype tracking for Aminu
 
 ## Direction and how to use this plan
 
@@ -8,13 +8,26 @@ Build SeeSpace entirely in Codex, including visual design, frontend and applicat
 
 The first product is a Nigeria-first public property marketplace. Anyone can browse houses and land for rent or sale without signing in. Publishers maintain inventory, moderators control publication, and seekers send nonbinding enquiries. Property management follows separately. Keep the property asset distinct from its public advertisement so later private records do not contaminate public responses.
 
-### Current checkpoint: M3 local visual integration; acceptance pending
+### Current checkpoint: approved pricing/ownership rules; private cloud handoff
 
 Aminu selected **A / Open Courtyard on 12 November 2026** and authorized the next frontend-only prototype stage. Its spacious, photography-led identity is the selected visual direction. This selection does not settle D01–D12. M2 is implemented and locally validated on `feat/open-courtyard-prototype`, based on `0109882c7895ad9e46f6e10bad6e9a0aa7168f71`. Public draft PR #1 remains the separately authorized M1 documentation/design delivery. No broader M2 publication, merge or deployment is authorized. **Aminu accepted the six-refinement M2 prototype on 12 November 2026: “i love it, please proceed”. Accepted implementation: `24395a5af8f299ad23866f6ac29d1cd6b06aa64b`. The next milestone is M3; its schema, authority and privacy gates remain in force.**
 
 On 12 November Aminu requested all six discovery refinements: emerald/sage and house/land gradients, responsive cards/quick actions, photo peek, coordinated illustrative map/list, a condensing sticky search, and editorial fictional neighbourhood discovery. They are implemented and locally checked at 360/768/1440 in the accepted M2 prototype. M3 readiness may proceed; consequential product/policy decisions are not thereby settled. Publishing remains out of scope.
 
-### Local M3 integration authorization and checkpoint · 12 November 2026
+## Approved pricing and account-deletion gate · 12 November 2026
+
+**Source:** Aminu explicitly confirmed the presented defaults with a thumbs-up and **“yes”**, relayed by coordinator thread `01a1a77a-6f67-7714-98c1-610ab2606021` on **12 November 2026**.
+
+- **D03 approved:** NGN only; sale prices are totals; rent per month or year.
+- **Account-deletion rule approved:** a sole team owner must transfer ownership or close the team before account deletion.
+
+These are approvals to implement the stated rules, not evidence they are implemented. The frozen source still has empty currency/rental-period allowlists and the existing account-deletion gap. No pricing conversion, payment, fee/deposit defaults, destructive team-closure semantics, automatic team deletion, publisher identity, asset-level exclusivity or unavailable-history policy was approved. Preserve personal-team behavior; the handoff explicitly records the personal-team and concurrency cases for review rather than silently choosing a new lifecycle.
+
+The existing cloud task **SeeSpace M3 baseline and contracts** (`6af5a6ed-0d70-8191-b0d0-b7ebc45e5010`) is the sole next backend/test writer. Local preparation changes documentation only, starting from integrated head `6d59d52f28984fe0b7a3d02201c55595140ca7bf`; the package manifest identifies the resulting frozen documentation-inclusive head. Local shared-file writes pause after this handoff. Cloud must import this exact source, preserve Open Courtyard and the corrected public-filter/head behavior, and return a private candidate for independent local review before any integration. No public push, PR, merge or deployment.
+
+[Bounded implementation handoff, paths and regression expectations](SeeSpace-M3-Readiness-2026-11-12.md#pricing-and-account-deletion-cloud-handoff--12-november-2026).
+
+### Historical local M3 integration checkpoint · 12 November 2026
 
 Aminu replied **“yes please”** to **“May I integrate the reviewed foundation with Open Courtyard in the local project and commit the result? This won’t push, merge or deploy it.”** Source: coordinator thread `01a1a77a-6f67-7714-98c1-610ab2606021`, 12 November 2026. This authorizes local integration and a local commit only; it neither accepts M3 nor approves pending policies.
 
@@ -37,7 +50,7 @@ Source: Aminu’s explicit reply **“proceed”** to the four decisions present
 | D07          | **Public city/area only, with no precise address, coordinates or direct contact**                 | Public publisher display identity, enquiry reply/consent/recipient/retention rules remain open. Do not substitute private account identity or contacts.                                                      |
 | D05 revision | **Last approved version stays public during edit review, with immediate withdrawal/suspension**   | Exact material-field classification, moderation SLA and unavailable historical-detail/price display remain open. This supersedes the prototype’s hide-during-review assumption for implementation.           |
 
-Proceed with reversible foundation slices covered by those approvals: distinct asset/listing structure with explicit single listing purpose, approved-individual publisher/mandate boundaries, city/area-only public exclusions, and approved-revision publication eligibility. Keep unresolved asset-level uniqueness isolated from schema constraints/tests. Configurable currency/rental-period fields can be designed, but permitted values are not approved. Omit unapproved public publisher identity and do not finalize unavailable historical-detail behavior. Account-deletion lifecycle remains an open, unwaived scaffold finding. These gaps block their affected acceptance cases, not all M3 work.
+Proceed with reversible foundation slices covered by those approvals: distinct asset/listing structure with explicit single listing purpose, approved-individual publisher/mandate boundaries, city/area-only public exclusions, and approved-revision publication eligibility. Keep unresolved asset-level uniqueness isolated from schema constraints/tests. At that earlier handoff, permitted currency/period values were unapproved; the later NGN/month/year approval above now supersedes that policy blocker. Implementation evidence is still required. Omit unapproved public publisher identity and do not finalize unavailable historical-detail behavior. Account-deletion lifecycle remains an open, unwaived scaffold finding. These gaps block their affected acceptance cases, not all M3 work.
 
 Historical handoff ownership (superseded by the local checkpoint above): existing cloud task **SeeSpace M3 baseline and contracts** (`6af5a6ed-0d70-8191-b0d0-b7ebc45e5010`) is the sole M3 application/schema/backend-test writer. Local ownership is this documentation/source handoff only, followed by a pause on shared-file writes until cloud returns. No new worker is started. Shared routes, middleware, types and UI are not edited concurrently. Cloud must verify/import the frozen handoff commit; it must not infer that the saved `main` ref or its earlier candidate already includes this approval ledger. No push, PR, merge or deployment is authorized.
 
@@ -197,7 +210,7 @@ P3 FR023: maps, favorites, saved searches, viewing scheduling, verification, col
 | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | D01          | Nigeria confirmed; cities, operator, language and legal disclosures open                                                                                                               | Real content/launch                                                                 |
 | D02          | **Approved 12 Nov:** houses/land, one active rent or sale purpose **per listing**. Asset-level uniqueness / simultaneous rent and sale listings on one asset remain open               | Asset-level constraints and affected tests                                          |
-| D03          | Explicit configurable currency/period/fees; NGN monthly is demo only                                                                                                                   | Production validation                                                               |
+| D03          | **Approved 12 Nov:** NGN only; sale total; rent per month or year. Fees/deposits remain unapproved.                                                                                    | Cloud implementation and regression evidence; no conversion/payment behavior        |
 | D04          | **Approved 12 Nov:** individual publishers, explicit revocable agent mandates, no implicit team powers. Approval operations/real operator appointment and agency expansion remain open | Implement approved authority boundary; defer remaining operational choices          |
 | D05          | Review first publication/material edits; define material fields, operators and SLAs                                                                                                    | Lifecycle implementation                                                            |
 | D05 revision | **Approved 12 Nov:** last approved version stays public during edit review; immediate withdrawal/suspension. Supersedes the earlier prototype assumption                               | Implement approved revision eligibility; historical unavailable detail remains open |

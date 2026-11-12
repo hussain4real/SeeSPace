@@ -1,8 +1,23 @@
 # SeeSpace progress and decisions
 
-12 November 2026 · Local integration · **Current gate: Aminu reviews integrated M3 public UI; remaining policy and acceptance gates stay open**
+12 November 2026 · Exact-source cloud handoff · **Current gate: implement approved pricing and sole-owner account-deletion guard in cloud, then independent local review**
 
-## M3 local Open Courtyard integration · 12 November 2026
+## Approved pricing and account-deletion gate · 12 November 2026
+
+**Source:** Aminu explicitly confirmed the presented defaults with a thumbs-up and **“yes”**, relayed by coordinator thread `01a1a77a-6f67-7714-98c1-610ab2606021` on **12 November 2026**.
+
+- **D03 approved:** NGN only; sale prices are totals; rent per month or year.
+- **Account-deletion rule approved:** a sole team owner must transfer ownership or close the team before account deletion.
+
+These are approvals to implement the stated rules, not evidence they are implemented. The frozen source still has empty currency/rental-period allowlists and the existing account-deletion gap. No pricing conversion, payment, fee/deposit defaults, destructive team-closure semantics, automatic team deletion, publisher identity, asset-level exclusivity or unavailable-history policy was approved. Preserve personal-team behavior; the handoff explicitly records the personal-team and concurrency cases for review rather than silently choosing a new lifecycle.
+
+The existing cloud task **SeeSpace M3 baseline and contracts** (`6af5a6ed-0d70-8191-b0d0-b7ebc45e5010`) is the sole next backend/test writer. Local preparation changes documentation only, starting from integrated head `6d59d52f28984fe0b7a3d02201c55595140ca7bf`; the package manifest identifies the resulting frozen documentation-inclusive head. Local shared-file writes pause after this handoff. Cloud must import this exact source, preserve Open Courtyard and the corrected public-filter/head behavior, and return a private candidate for independent local review before any integration. No public push, PR, merge or deployment.
+
+[Bounded implementation handoff, paths and regression expectations](SeeSpace-M3-Readiness-2026-11-12.md#pricing-and-account-deletion-cloud-handoff--12-november-2026).
+
+Preparation evidence: verified integrated branch/head, inspected affected account/ownership and pricing source plus existing tests, updated three tracking documents, and verified package manifest/checksums, bundle prerequisites and reconstructed source tree. No application implementation, account deletion, database operation, dependency or settings change in this preparation pass. Application tests and browser checks from the preceding integration are historical and were not rerun for these documentation-only changes. The existing source-handoff Library identity is replaced with a version-guarded update, not duplicated; final delivery records exact head/version/hash.
+
+## Historical M3 local Open Courtyard integration · 12 November 2026
 
 **Authorization:** Aminu replied **“yes please”** to **“May I integrate the reviewed foundation with Open Courtyard in the local project and commit the result? This won’t push, merge or deploy it.”** Relayed by coordinator thread `01a1a77a-6f67-7714-98c1-610ab2606021` on 12 November 2026. Local commit only; no remote publication or M3 acceptance implied.
 
@@ -62,7 +77,7 @@ Source: Aminu’s explicit reply **“proceed”** to the four decisions present
 | D07          | **Public city/area only, with no precise address, coordinates or direct contact**                 | Public publisher display identity, enquiry reply/consent/recipient/retention rules remain open. Do not substitute private account identity or contacts.                                                      |
 | D05 revision | **Approved · 12 Nov 2026**                                                                        | Last approved version remains public during edit review; immediate withdrawal/suspension. Historical unavailable detail remains open                                                                         |
 
-Proceed with reversible foundation slices covered by those approvals: distinct asset/listing structure with explicit single listing purpose, approved-individual publisher/mandate boundaries, city/area-only public exclusions, and approved-revision publication eligibility. Keep unresolved asset-level uniqueness isolated from schema constraints/tests. Configurable currency/rental-period fields can be designed, but permitted values are not approved. Omit unapproved public publisher identity and do not finalize unavailable historical-detail behavior. Account-deletion lifecycle remains an open, unwaived scaffold finding. These gaps block their affected acceptance cases, not all M3 work.
+Proceed with reversible foundation slices covered by those approvals: distinct asset/listing structure with explicit single listing purpose, approved-individual publisher/mandate boundaries, city/area-only public exclusions, and approved-revision publication eligibility. Keep unresolved asset-level uniqueness isolated from schema constraints/tests. At that earlier handoff, permitted currency/period values were unapproved; the later NGN/month/year approval above now supersedes that policy blocker. Implementation evidence is still required. Omit unapproved public publisher identity and do not finalize unavailable historical-detail behavior. Account-deletion lifecycle remains an open, unwaived scaffold finding. These gaps block their affected acceptance cases, not all M3 work.
 
 Existing cloud task **SeeSpace M3 baseline and contracts** (`6af5a6ed-0d70-8191-b0d0-b7ebc45e5010`) is the sole M3 application/schema/backend-test writer. Local ownership is this documentation/source handoff only, followed by a pause on shared-file writes until cloud returns. No new worker is started. Shared routes, middleware, types and UI are not edited concurrently. Cloud must verify/import the frozen handoff commit; it must not infer that the saved `main` ref or its earlier candidate already includes this approval ledger. No push, PR, merge or deployment is authorized.
 

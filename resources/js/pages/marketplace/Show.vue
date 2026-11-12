@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
+import { ImageOff } from '@lucide/vue';
+import ListingLink from '@/components/marketplace/ListingLink.vue';
 import { index } from '@/routes/marketplace';
 import type { MarketplaceMetadata, PublicListing } from '@/types/marketplace';
 defineProps<{ listing: PublicListing; metadata: MarketplaceMetadata }>();
@@ -33,50 +35,89 @@ defineProps<{ listing: PublicListing; metadata: MarketplaceMetadata }>();
                 :content="metadata.canonical"
             />
         </Head>
-        <Link :href="index()">← Browse spaces</Link>
-        <p class="small pt-8">
-            For {{ listing.purpose === 'sale' ? 'sale' : 'rent' }} ·
-            {{ listing.category }}
-        </p>
-        <h1 class="max-w-4xl py-5">{{ listing.title }}</h1>
-        <p class="muted">{{ listing.area }}, {{ listing.city }}</p>
-        <div
-            class="my-8 flex min-h-64 items-center justify-center rounded-lg bg-emerald-50 text-emerald-900"
-        >
-            Photos not available
+        <div class="detail-heading">
+            <Link :href="index()" class="text-button">← Browse spaces</Link>
+            <p class="hero-note">
+                {{ listing.category === 'house' ? 'House' : 'Land' }} for
+                {{ listing.purpose === 'sale' ? 'sale' : 'rent' }}
+            </p>
+            <h1>{{ listing.title }}</h1>
+            <p class="detail-location">
+                {{ listing.area }}, {{ listing.city }}
+            </p>
         </div>
-        <div class="grid gap-8 md:grid-cols-2">
-            <section>
-                <h2>About this space</h2>
-                <p class="pt-5 whitespace-pre-line">
-                    {{ listing.description }}
+        <div class="marketplace-detail">
+            <div>
+                <div class="detail-media" :class="`media-${listing.category}`">
+                    <ImageOff :size="32" aria-hidden="true" />
+                    <p>Photos not available</p>
+                    <span>There are no photos to view for this listing.</span>
+                </div>
+                <section class="detail-description">
+                    <h2>About this space</h2>
+                    <p>{{ listing.description }}</p>
+                </section>
+                <section class="detail-area">
+                    <h2>{{ listing.area }}</h2>
+                    <p>{{ listing.city }}</p>
+                    <p class="muted">
+                        Location is shared at city and area level. A precise map
+                        location is not available.
+                    </p>
+                    <Link
+                        :href="
+                            index({
+                                query: {
+                                    city: listing.city,
+                                    area: listing.area,
+                                },
+                            })
+                        "
+                        class="text-button"
+                        >Explore spaces in this area</Link
+                    >
+                </section>
+            </div>
+            <aside
+                class="detail-summary"
+                aria-label="Price and property features"
+            >
+                <p>
+                    {{
+                        listing.purpose === 'sale'
+                            ? 'Asking price'
+                            : 'Rental price'
+                    }}
                 </p>
-            </section>
-            <section class="rounded-lg border p-6">
-                <h2 class="!text-2xl">
+                <h2 class="public-price">
                     {{ listing.price.currency }} {{ listing.price.amount }}
                 </h2>
                 <p v-if="listing.price.rental_period">
                     Per {{ listing.price.rental_period }}
                 </p>
-                <dl class="mt-5 grid grid-cols-2 gap-3">
+                <p v-else>Sale total</p>
+                <dl>
                     <template v-if="listing.category === 'house'"
-                        ><dt v-if="listing.bedrooms !== null">Bedrooms</dt>
-                        <dd v-if="listing.bedrooms !== null">
-                            {{ listing.bedrooms }}
-                        </dd>
-                        <dt v-if="listing.bathrooms !== null">Bathrooms</dt>
-                        <dd v-if="listing.bathrooms !== null">
-                            {{ listing.bathrooms }}
-                        </dd></template
+                        ><template v-if="listing.bedrooms !== null"
+                            ><dt>Bedrooms</dt>
+                            <dd>{{ listing.bedrooms }}</dd></template
+                        ><template v-if="listing.bathrooms !== null"
+                            ><dt>Bathrooms</dt>
+                            <dd>{{ listing.bathrooms }}</dd></template
+                        ></template
                     ><template v-if="listing.size"
                         ><dt>Size</dt>
                         <dd>
                             {{ listing.size }} {{ listing.size_unit }}
                         </dd></template
                     >
+                    <dt>Property</dt>
+                    <dd>
+                        {{ listing.category === 'house' ? 'House' : 'Land' }}
+                    </dd>
                 </dl>
-            </section>
+                <ListingLink :url="listing.url" :title="listing.title" />
+            </aside>
         </div>
     </article>
 </template>

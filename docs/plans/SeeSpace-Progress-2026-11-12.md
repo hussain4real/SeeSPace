@@ -1,8 +1,39 @@
 # SeeSpace progress and decisions
 
-12 November 2026 · Coordinator handoff · **Current gate: private M3 foundation candidate ready for independent review; affected policy decisions remain open**
+12 November 2026 · Local integration · **Current gate: Aminu reviews integrated M3 public UI; remaining policy and acceptance gates stay open**
 
-## M3 correction checkpoint · 12 November 2026
+## M3 local Open Courtyard integration · 12 November 2026
+
+**Authorization:** Aminu replied **“yes please”** to **“May I integrate the reviewed foundation with Open Courtyard in the local project and commit the result? This won’t push, merge or deploy it.”** Relayed by coordinator thread `01a1a77a-6f67-7714-98c1-610ab2606021` on 12 November 2026. Local commit only; no remote publication or M3 acceptance implied.
+
+**Ownership/source:** cloud author idle; sole local writer on `feat/m3-open-courtyard-integration`, created directly from independently reviewed corrected foundation `3dc0f5e6467b4137812df9f9df89798c1f082daa`. R1 filter reset and R2 stale metadata fixes passed independent re-review before integration. Original `fix/team-last-owner-local-review` at `d3b39855e9345ea479f008bf15118c265d0113ac`, prototype branches, both clean review worktrees and untracked generated images are preserved. No branch merge or application database migration occurred.
+
+Changed scope: public marketplace layout and four pages, scoped CSS, reusable listing card/copy-link components, one additional browser regression and these tracking documents. Backend, schema, policies, shared props, routes, configuration, accepted sample-prototype sources, auth/team/settings sources and dependencies remain unchanged.
+
+| Requested refinement                      | Real-data integration outcome                                                                                                                                                                    |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Emerald/sage; house/land gradients        | Implemented using accepted tokens, responsive cards and surfaces.                                                                                                                                |
+| Card lift, photo zoom and quick actions   | Lift/focus and always-visible View space/Copy link implemented; clipboard denial exposes a selectable link with Escape/close focus return. Photo zoom unavailable because public media is empty. |
+| Mouse/swipe photo peek                    | Deliberately unavailable until approved eligible media exists; honest Photos not available, no fake gallery controls. Accepted sample prototype retains its demonstration.                       |
+| Coordinated map/list                      | Deliberately unavailable: public contract has no coordinates and maps remain later scope. No fabricated pins or implied precision.                                                               |
+| Search condenses to sticky results filter | Compact results summary with Edit search returns focus to the same form, preserving unsent input. Reduced motion disables scrolling animation; corrected submitted URL state stays intact.       |
+| Editorial neighbourhood discovery         | Responsive area cards use only allowlisted city/area and category counts from this results page, explicitly labelled as such; clicking filters the real query. No invented neighbourhood facts.  |
+
+### Local validation for this integration
+
+- Herd PHP 8.6.0RC5: **74 marketplace tests / 408 assertions** and **194 full tests / 863 assertions** passed against isolated test databases. Existing identity/team tests are included.
+- **Three checked-in populated browser regressions passed**, including corrected filter edit order/submission/pagination/refresh/reset/Back, metadata navigation/recovery, and Open Courtyard focus/reduced-motion interactions.
+- Independent Chrome checks passed at **360/768/1440** with no unintended horizontal overflow; 200% CSS zoom checked. Desktop and mobile captures inspected. Keyboard Enter, emulated touch, repeated denied/successful clipboard use, Escape/focus return, area navigation and sticky draft preservation passed. Captured JavaScript errors: zero.
+- Initial and Inertia navigation across results/detail/not-found/invalid filters and history showed one current canonical/OG set and correct noindex recovery. Synthetic private sentinel values were absent from inspected guest content. Existing backend response-level privacy tests also passed; no new signed-in browser journey was run.
+- Default empty currency/period configuration showed honest empty inventory and unavailable price filters, with working empty-search recovery. Populated preview uses **XTS/XXX and test-period in disposable fixtures only**, never product defaults.
+- Disposable SQLite upgrade/rollback/reapply preserved the scaffold user. This is not production row-lock or race evidence.
+- Frontend formatting/lint, Vue type checks and production build passed. Git whitespace/boundary checks applied. No PHP files changed; Pint/PHPStan were not rerun for this visual integration. No CI or deployment ran.
+
+Evidence directory: `/tmp/seespace-m3-integration/evidence/`. Private portable static review: `/tmp/seespace-m3-integration/SeeSpace-M3-Open-Courtyard-Review.html` (embedded synthetic screenshots; not an interactive application). Final delivery records its local commit and Library identity outside this commit to avoid self-referential hashes.
+
+**Remaining gates:** Aminu's integrated UI review; D03 currency/rental periods (fail-closed empty allowlists prevent normal publication/discovery); public publisher display identity; asset-level simultaneous marketing; unavailable history; account-deletion retention/transfer and last-team-owner gap. `ProfileController::destroy` can still remove the last owner outside the team ownership lock; this is unresolved. Full lifecycle auditing, operational approval/mandate/media workflows belong to affected later slices. Production DB concurrency, full AT001/AT003 acceptance, screen-reader audit and performance/load targets are unproven. This is not M3 completion or launch readiness. No push, PR, merge or deployment.
+
+## Historical M3 correction checkpoint · 12 November 2026
 
 Independent review returned candidate `8e22154a479a4ccba7b603d6de02485ca6c24ebc` for R1 filter resets and R2 stale Inertia metadata. Both were reproduced and corrected in `6f8a8c8582de57daec9f0fbfe8f0742da9fdde6f`, with repeatable populated browser regressions and a small boolean cursor validation fix. Replacement manifest identifies the exact final head; local review has not integrated it.
 
@@ -20,7 +51,7 @@ Current checks: **67 marketplace tests / 382 assertions; 187 full tests / 837 as
 
 **Gate: independent M3 candidate review, not M3 completion.** Currency/period allowlists are empty pending D03; public publisher identity is omitted; unavailable records use interim generic 404 while history policy remains open. Asset-level uniqueness is deliberately unconstrained pending its decision. Account deletion can still orphan team ownership; new marketplace records fail closed if the publisher user disappears, but lifecycle/retention/transfer remains unresolved. Real operator/approval/media workflows await M4 authorization. The earlier baseline/handoff sections below are historical evidence, not the candidate's current status.
 
-## Current M3 approvals and ownership freeze · 12 November 2026
+## Approved M3 decisions and historical ownership freeze · 12 November 2026
 
 Source: Aminu’s explicit reply **“proceed”** to the four decisions presented to him, relayed by coordinator thread `01a1a77a-6f67-7714-98c1-610ab2606021` on **12 November 2026**. Approval is limited to the wording below; earlier recommendations are not blanket approvals.
 
@@ -100,7 +131,7 @@ Owned paths: `docs/PRODUCT.md`, original BRS DOCX, `docs/design/phase-1/`, this 
 | M1-SELECTION  | M1 acceptance gate                             | Aminu selected A / Open Courtyard on 12 November 2026                                                                                                                                    | **Complete / Aminu**                        |
 | M2            | Selected M1 + approval                         | Six-refinement prototype accepted on 12 November 2026 at `24395a5`                                                                                                                       | **Accepted / Aminu**                        |
 | M2-REVISION   | Six requested discovery refinements            | All six implemented locally with responsive interaction checks; see updated M2 evidence guide                                                                                            | Accepted / Aminu · 12 Nov 2026              |
-| M3            | Existing milestone gates                       | Readiness/contracts/ownership recorded; affected implementation blocked by explicit decisions                                                                                            | Readiness / coordinator                     |
+| M3            | Existing milestone gates                       | Reviewed foundation and local public UI integrated; validation and residual gates recorded above                                                                                         | Local review / Aminu; acceptance pending    |
 | M4–M7         | Existing milestone gates                       | No later implementation performed                                                                                                                                                        | Not started                                 |
 
 ## Decisions, recommendations and open questions

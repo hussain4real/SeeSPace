@@ -3,9 +3,10 @@ import { Link } from '@inertiajs/vue3';
 import { login } from '@/routes';
 import { index } from '@/routes/marketplace';
 import '../../css/prototype.css';
+import '../../css/marketplace.css';
 </script>
 <template>
-    <div class="prototype">
+    <div class="prototype marketplace">
         <a href="#marketplace-content" class="skip-link">Skip to content</a>
         <header class="site-header">
             <div class="wrap header-inner">
@@ -13,7 +14,7 @@ import '../../css/prototype.css';
                     ><span class="brand-mark" aria-hidden="true">⌑</span
                     >SeeSpace<span class="brand-dot">.</span></Link
                 >
-                <nav class="flex items-center gap-5" aria-label="Primary">
+                <nav class="marketplace-nav" aria-label="Primary">
                     <Link :href="index({ query: { purpose: 'rent' } })"
                         >Rent</Link
                     >
@@ -24,9 +25,12 @@ import '../../css/prototype.css';
                 </nav>
             </div>
         </header>
-        <main id="marketplace-content" class="wrap py-12"><slot /></main>
-        <footer class="wrap border-t py-8 text-sm">
-            SeeSpace · Room for your next chapter.
+        <main id="marketplace-content" class="wrap marketplace-main">
+            <slot />
+        </main>
+        <footer class="wrap marketplace-footer">
+            <span>SeeSpace · Room for your next chapter.</span
+            ><span>Houses and land. Rent or buy.</span>
         </footer>
     </div>
 </template>

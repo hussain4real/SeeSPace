@@ -4,7 +4,7 @@ import { index } from '@/routes/marketplace';
 defineProps<{ filterErrors: string[] }>();
 </script>
 <template>
-    <section class="py-16">
+    <section class="marketplace-status">
         <Head title="Check your search"
             ><meta head-key="robots" name="robots" content="noindex"
         /></Head>

@@ -289,3 +289,103 @@ void test('R2 keeps exactly one current metadata set across hard loads, missing 
     );
     await screenshot('detail-mobile');
 });
+
+void test('Open Courtyard keeps search edits, link actions and area discovery accessible', async () => {
+    await call('Emulation.setDeviceMetricsOverride', {
+        width: 360,
+        height: 900,
+        deviceScaleFactor: 1,
+        mobile: false,
+    });
+    await call('Emulation.setEmulatedMedia', {
+        features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
+    });
+    await load('/listings');
+    await setField('city', 'Unsubmitted city');
+    await evaluate(
+        'document.querySelector(".marketplace-grid").scrollIntoView()',
+    );
+    await waitFor('!!document.querySelector(".results-toolbar.is-condensed")');
+    await evaluate(
+        'document.querySelector("button[aria-controls=search-panel]").focus()',
+    );
+    await call('Input.dispatchKeyEvent', {
+        type: 'keyDown',
+        text: '\r',
+        key: 'Enter',
+        code: 'Enter',
+        windowsVirtualKeyCode: 13,
+    });
+    await call('Input.dispatchKeyEvent', {
+        type: 'keyUp',
+        key: 'Enter',
+        code: 'Enter',
+        windowsVirtualKeyCode: 13,
+    });
+    await waitFor(
+        'document.activeElement?.name === "purpose" && !document.querySelector(".results-toolbar.is-condensed")',
+    );
+    assert.equal((await formValues()).city, 'Unsubmitted city');
+    assert.equal(
+        await evaluate(
+            'getComputedStyle(document.querySelector(".space-card")).transitionDuration',
+        ),
+        '0s',
+    );
+    await evaluate(
+        'Object.defineProperty(navigator,"clipboard",{ configurable:true, value:{writeText:async()=>{throw new Error("Test denied clipboard")}}})',
+    );
+    for (let attempt = 0; attempt < 2; attempt++) {
+        await evaluate(
+            'document.querySelector("button[aria-label^=\\"Copy link\\"]").click()',
+        );
+        await waitFor('document.activeElement?.readOnly === true');
+        assert.ok(
+            (await evaluate('document.activeElement.value')).startsWith(
+                origin + '/listings/',
+            ),
+        );
+        await call('Input.dispatchKeyEvent', {
+            type: 'keyDown',
+            key: 'Escape',
+            code: 'Escape',
+            windowsVirtualKeyCode: 27,
+        });
+        await call('Input.dispatchKeyEvent', {
+            type: 'keyUp',
+            key: 'Escape',
+            code: 'Escape',
+            windowsVirtualKeyCode: 27,
+        });
+        await waitFor('!document.querySelector(".share-fallback")');
+        assert.ok(
+            (
+                await evaluate(
+                    'document.activeElement.getAttribute("aria-label")',
+                )
+            ).startsWith('Copy link to '),
+        );
+    }
+    await evaluate(
+        'Object.defineProperty(navigator,"clipboard",{ configurable:true,value:{writeText:async(value)=>{window.__copiedListingUrl=value}}})',
+    );
+    await evaluate(
+        'document.querySelector("button[aria-label^=\\"Copy link\\"]").click()',
+    );
+    await waitFor('!!window.__copiedListingUrl');
+    assert.ok(
+        (await evaluate('window.__copiedListingUrl')).startsWith(
+            origin + '/listings/',
+        ),
+    );
+    await evaluate('document.querySelector(".area-card").click()');
+    await waitFor('location.search.includes("area=Test")');
+    assert.equal((await formValues()).area, 'Test Area');
+    assert.equal((await formValues()).city, 'Test City');
+    assert.equal(
+        await evaluate('document.querySelectorAll(".public-media img").length'),
+        0,
+    );
+    await screenshot('integrated-mobile');
+    await call('Emulation.setEmulatedMedia', { features: [] });
+});

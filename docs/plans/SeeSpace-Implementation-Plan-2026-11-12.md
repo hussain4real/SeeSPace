@@ -1,6 +1,6 @@
 # SeeSpace implementation plan
 
-Version 1.6 • 12 November 2026 • Planning baseline, orchestration map and selected-direction prototype tracking for Aminu
+Version 1.7 • 12 November 2026 • Planning baseline, orchestration map and selected-direction prototype tracking for Aminu
 
 ## Direction and how to use this plan
 
@@ -8,11 +8,23 @@ Build SeeSpace entirely in Codex, including visual design, frontend and applicat
 
 The first product is a Nigeria-first public property marketplace. Anyone can browse houses and land for rent or sale without signing in. Publishers maintain inventory, moderators control publication, and seekers send nonbinding enquiries. Property management follows separately. Keep the property asset distinct from its public advertisement so later private records do not contaminate public responses.
 
-### Current checkpoint: M2 accepted; M3 readiness and decision gates
+### Current checkpoint: M3 local visual integration; acceptance pending
 
 Aminu selected **A / Open Courtyard on 12 November 2026** and authorized the next frontend-only prototype stage. Its spacious, photography-led identity is the selected visual direction. This selection does not settle D01–D12. M2 is implemented and locally validated on `feat/open-courtyard-prototype`, based on `0109882c7895ad9e46f6e10bad6e9a0aa7168f71`. Public draft PR #1 remains the separately authorized M1 documentation/design delivery. No broader M2 publication, merge or deployment is authorized. **Aminu accepted the six-refinement M2 prototype on 12 November 2026: “i love it, please proceed”. Accepted implementation: `24395a5af8f299ad23866f6ac29d1cd6b06aa64b`. The next milestone is M3; its schema, authority and privacy gates remain in force.**
 
 On 12 November Aminu requested all six discovery refinements: emerald/sage and house/land gradients, responsive cards/quick actions, photo peek, coordinated illustrative map/list, a condensing sticky search, and editorial fictional neighbourhood discovery. They are implemented and locally checked at 360/768/1440 in the accepted M2 prototype. M3 readiness may proceed; consequential product/policy decisions are not thereby settled. Publishing remains out of scope.
+
+### Local M3 integration authorization and checkpoint · 12 November 2026
+
+Aminu replied **“yes please”** to **“May I integrate the reviewed foundation with Open Courtyard in the local project and commit the result? This won’t push, merge or deploy it.”** Source: coordinator thread `01a1a77a-6f67-7714-98c1-610ab2606021`, 12 November 2026. This authorizes local integration and a local commit only; it neither accepts M3 nor approves pending policies.
+
+The independently re-reviewed corrected foundation is `3dc0f5e6467b4137812df9f9df89798c1f082daa`. The cloud author is idle; one local writer owns `feat/m3-open-courtyard-integration`. Original prototype/fix and both review branches are preserved. The historical cloud handoff freeze below is superseded for this authorized sequential integration.
+
+Public discovery/detail/error pages now use Open Courtyard spacing, emerald/sage surfaces, category gradients, persistent keyboard/touch actions, a compact sticky results toolbar preserving the same search form, and area discovery derived only from public results on the current page. Media remains unavailable; no photo peek/zoom, map pins, publisher identity or neighbourhood claims are fabricated. Development-only sample prototype files remain unchanged. Public fields, policies, backend, configuration, schema and corrected metadata/filter contracts are unchanged.
+
+Local evidence: **74 marketplace tests / 408 assertions; 194 full tests / 863 assertions; three checked-in populated browser regressions; frontend formatting/lint, Vue types and production build passed**. Independent browser checks also cover 360/768/1440 layouts, keyboard/touch copy fallback and focus return, reduced motion, 200% CSS zoom, sticky draft preservation, current canonical/OG/noindex recovery, pagination/history/reset, private sentinel exclusion and default fail-closed empty inventory. Disposable SQLite upgrade/rollback/reapply preserved a scaffold user. See the [progress ledger](SeeSpace-Progress-2026-11-12.md) for exact scope and limitations.
+
+**M3 acceptance remains pending.** Currency/period allowlists remain empty: normal configuration exposes no inventory and cannot accept priced revisions until D03 is approved. Synthetic populated previews use isolated test overrides only. Account-deletion ownership/retention, production row-lock races, lifecycle audit/operational workflows, media eligibility and remaining AT001/AT003 evidence are not waived. No publication, merge or deployment is authorized.
 
 ### Four scoped M3 approvals · 12 November 2026
 
@@ -27,7 +39,7 @@ Source: Aminu’s explicit reply **“proceed”** to the four decisions present
 
 Proceed with reversible foundation slices covered by those approvals: distinct asset/listing structure with explicit single listing purpose, approved-individual publisher/mandate boundaries, city/area-only public exclusions, and approved-revision publication eligibility. Keep unresolved asset-level uniqueness isolated from schema constraints/tests. Configurable currency/rental-period fields can be designed, but permitted values are not approved. Omit unapproved public publisher identity and do not finalize unavailable historical-detail behavior. Account-deletion lifecycle remains an open, unwaived scaffold finding. These gaps block their affected acceptance cases, not all M3 work.
 
-Existing cloud task **SeeSpace M3 baseline and contracts** (`6af5a6ed-0d70-8191-b0d0-b7ebc45e5010`) is the sole M3 application/schema/backend-test writer. Local ownership is this documentation/source handoff only, followed by a pause on shared-file writes until cloud returns. No new worker is started. Shared routes, middleware, types and UI are not edited concurrently. Cloud must verify/import the frozen handoff commit; it must not infer that the saved `main` ref or its earlier candidate already includes this approval ledger. No push, PR, merge or deployment is authorized.
+Historical handoff ownership (superseded by the local checkpoint above): existing cloud task **SeeSpace M3 baseline and contracts** (`6af5a6ed-0d70-8191-b0d0-b7ebc45e5010`) is the sole M3 application/schema/backend-test writer. Local ownership is this documentation/source handoff only, followed by a pause on shared-file writes until cloud returns. No new worker is started. Shared routes, middleware, types and UI are not edited concurrently. Cloud must verify/import the frozen handoff commit; it must not infer that the saved `main` ref or its earlier candidate already includes this approval ledger. No push, PR, merge or deployment is authorized.
 
 - [M3 readiness, proposed contracts, blockers and cloud ownership](SeeSpace-M3-Readiness-2026-11-12.md)
 - [M2 prototype, walkthrough and validation evidence](../design/open-courtyard-prototype/README.md)
@@ -38,14 +50,14 @@ Existing cloud task **SeeSpace M3 baseline and contracts** (`6af5a6ed-0d70-8191-
 - Current runtime check: `herd php --version` reports PHP **8.6.0RC5**. Use Herd's project-aware commands, not the older global CLI observation below. Installed direct packages include Laravel **13.42.0**, Inertia Laravel **3.7.0**, Fortify **1.42.0** and Wayfinder **0.1.23**. No runtime or dependencies changed.
 - The current Codex catalog contains the SeeSpace project and this active design session. Cloud setup was reported validated in the assignment; this task did not rerun cloud setup or historical tests. Older catalog/setup paragraphs below describe their earlier inspection checkpoint.
 
-| Milestone | Current status               | Evidence / gate                                                                                                                            |
-| --------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| M0        | In progress                  | Source/runtime/scaffold inspection done; full authority matrix and public-prop contracts remain future baseline work                       |
-| M1        | Selected on 12 November 2026 | Aminu chose A / Open Courtyard                                                                                                             |
-| M2        | Accepted · 12 November 2026  | Six refinements and prototype accepted by Aminu; implementation `24395a5`                                                                  |
-| M3        | Private review candidate     | Approved foundation implemented; [candidate evidence](SeeSpace-M3-Foundation-Review-2026-11-12.md); remaining policy/acceptance gates open |
-| M4–M6     | Not started                  | Retain existing milestone dependencies and gates                                                                                           |
-| M7        | Not started                  | Separate later authorization                                                                                                               |
+| Milestone | Current status                               | Evidence / gate                                                                                                                         |
+| --------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| M0        | In progress                                  | Source/runtime/scaffold inspection done; full authority matrix and public-prop contracts remain future baseline work                    |
+| M1        | Selected on 12 November 2026                 | Aminu chose A / Open Courtyard                                                                                                          |
+| M2        | Accepted · 12 November 2026                  | Six refinements and prototype accepted by Aminu; implementation `24395a5`                                                               |
+| M3        | Local visual integration; acceptance pending | Corrected foundation independently reviewed; Open Courtyard integration validated locally; policy, lifecycle and acceptance gaps remain |
+| M4–M6     | Not started                                  | Retain existing milestone dependencies and gates                                                                                        |
+| M7        | Not started                                  | Separate later authorization                                                                                                            |
 
 The unchanged source BRS and design brief retain historical Claude workflow wording. Codex-only work in this existing scaffold takes precedence; proposed business rules and open decisions remain proposed/open. Phase 1 visual exploration must not be counted as BRS P1 marketplace completion.
 

@@ -3,7 +3,7 @@ import { Head, Link } from '@inertiajs/vue3';
 import { index } from '@/routes/marketplace';
 </script>
 <template>
-    <section class="py-16">
+    <section class="marketplace-status">
         <Head title="Listing not found"
             ><meta head-key="robots" name="robots" content="noindex"
         /></Head>

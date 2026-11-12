@@ -3,7 +3,9 @@
 namespace App\Http\Middleware;
 
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 use Inertia\Middleware;
+use Symfony\Component\HttpFoundation\Response;
 
 class HandleInertiaRequests extends Middleware
 {
@@ -15,6 +17,16 @@ class HandleInertiaRequests extends Middleware
      * @var string
      */
     protected $rootView = 'app';
+
+    public function handle(Request $request, \Closure $next): Response
+    {
+        $response = parent::handle($request, $next);
+        if ($request->routeIs('home', 'marketplace.*')) {
+            $response->headers->set('Cache-Control', 'no-store');
+        }
+
+        return $response;
+    }
 
     /**
      * Determines the current asset version.
@@ -35,6 +47,12 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        if ($request->routeIs('home', 'marketplace.*')) {
+            Inertia::pullFlashed($request);
+
+            return [];
+        }
+
         $user = $request->user();
 
         return [

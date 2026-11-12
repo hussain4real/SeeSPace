@@ -1,0 +1,273 @@
+<script setup lang="ts">
+import { Form, Head, Link } from '@inertiajs/vue3';
+import { computed, ref, watch } from 'vue';
+import { index } from '@/routes/marketplace';
+import type { MarketplaceMetadata, PublicListing } from '@/types/marketplace';
+const props = defineProps<{
+    listings: PublicListing[];
+    filters: Record<string, string>;
+    pagination: { next: string | null; previous: string | null };
+    options: { currencies: string[]; rental_periods: string[] };
+    metadata: MarketplaceMetadata;
+}>();
+const purpose = ref(props.filters.purpose ?? '');
+const category = ref(props.filters.category ?? '');
+const sort = ref(props.filters.sort ?? 'newest');
+const minimum = ref(props.filters.min_price ?? '');
+const maximum = ref(props.filters.max_price ?? '');
+const priceComparison = computed(
+    () =>
+        minimum.value !== '' || maximum.value !== '' || sort.value !== 'newest',
+);
+watch(
+    () => props.filters,
+    (filters) => {
+        purpose.value = filters.purpose ?? '';
+        category.value = filters.category ?? '';
+        sort.value = filters.sort ?? 'newest';
+        minimum.value = filters.min_price ?? '';
+        maximum.value = filters.max_price ?? '';
+    },
+);
+</script>
+<template>
+    <section>
+        <Head :title="metadata.title">
+            <meta
+                head-key="description"
+                name="description"
+                :content="metadata.description"
+            />
+            <link
+                head-key="canonical"
+                rel="canonical"
+                :href="metadata.canonical"
+            />
+            <meta
+                head-key="og:title"
+                property="og:title"
+                :content="metadata.title"
+            />
+            <meta
+                head-key="og:description"
+                property="og:description"
+                :content="metadata.description"
+            />
+            <meta
+                head-key="og:url"
+                property="og:url"
+                :content="metadata.canonical"
+            />
+        </Head>
+        <p class="small tracking-widest uppercase">A place to begin</p>
+        <h1 class="max-w-3xl py-5">Find a space.<br />Make it yours.</h1>
+        <p class="muted pb-8">
+            Houses and land, with room for your next chapter.
+        </p>
+        <Form
+            v-bind="index.form()"
+            class="rounded-lg border bg-white p-6"
+            #default="{ processing }"
+        >
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <label
+                    >Purpose<select
+                        v-model="purpose"
+                        name="purpose"
+                        :required="priceComparison"
+                        class="mt-1 block w-full rounded border p-3"
+                    >
+                        <option value="">Rent &amp; buy</option>
+                        <option value="rent">Rent</option>
+                        <option value="sale">Buy</option>
+                    </select></label
+                >
+                <label
+                    >Property<select
+                        v-model="category"
+                        name="category"
+                        class="mt-1 block w-full rounded border p-3"
+                    >
+                        <option value="">Houses &amp; land</option>
+                        <option value="house">Houses</option>
+                        <option value="land">Land</option>
+                    </select></label
+                >
+                <label
+                    >City<input
+                        name="city"
+                        :value="filters.city"
+                        maxlength="100"
+                        class="mt-1 block w-full rounded border p-3"
+                /></label>
+                <label
+                    >Area<input
+                        name="area"
+                        :value="filters.area"
+                        maxlength="100"
+                        class="mt-1 block w-full rounded border p-3"
+                /></label>
+            </div>
+            <details class="my-5">
+                <summary class="cursor-pointer">
+                    Price &amp; more filters
+                </summary>
+                <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <label
+                        >Currency<select
+                            name="currency"
+                            :value="filters.currency ?? ''"
+                            :required="priceComparison"
+                            class="mt-1 block w-full rounded border p-3"
+                        >
+                            <option value="">Choose currency</option>
+                            <option
+                                v-for="currency in options.currencies"
+                                :key="currency"
+                            >
+                                {{ currency }}
+                            </option>
+                        </select></label
+                    >
+                    <label v-if="purpose === 'rent'"
+                        >Rental period<select
+                            name="rental_period"
+                            :value="filters.rental_period ?? ''"
+                            :required="priceComparison"
+                            class="mt-1 block w-full rounded border p-3"
+                        >
+                            <option value="">Choose period</option>
+                            <option
+                                v-for="period in options.rental_periods"
+                                :key="period"
+                            >
+                                {{ period }}
+                            </option>
+                        </select></label
+                    >
+                    <label
+                        >Minimum price<input
+                            v-model="minimum"
+                            name="min_price"
+                            inputmode="decimal"
+                            pattern="(0|[1-9][0-9]{0,12})(\.[0-9]{1,4})?"
+                            class="mt-1 block w-full rounded border p-3"
+                    /></label>
+                    <label
+                        >Maximum price<input
+                            v-model="maximum"
+                            name="max_price"
+                            inputmode="decimal"
+                            pattern="(0|[1-9][0-9]{0,12})(\.[0-9]{1,4})?"
+                            class="mt-1 block w-full rounded border p-3"
+                    /></label>
+                    <template v-if="category === 'house'">
+                        <label
+                            >Minimum bedrooms<input
+                                name="bedrooms"
+                                :value="filters.bedrooms"
+                                type="number"
+                                min="1"
+                                max="65535"
+                                class="mt-1 block w-full rounded border p-3"
+                        /></label>
+                        <label
+                            >Minimum bathrooms<input
+                                name="bathrooms"
+                                :value="filters.bathrooms"
+                                type="number"
+                                min="1"
+                                max="65535"
+                                class="mt-1 block w-full rounded border p-3"
+                        /></label>
+                    </template>
+                    <label
+                        >Sort<select
+                            v-model="sort"
+                            name="sort"
+                            class="mt-1 block w-full rounded border p-3"
+                        >
+                            <option value="newest">Newest approved</option>
+                            <option value="price_asc">
+                                Price: low to high
+                            </option>
+                            <option value="price_desc">
+                                Price: high to low
+                            </option>
+                        </select></label
+                    >
+                </div>
+                <p class="small muted pt-3">
+                    Compare prices within one purpose, currency and rental
+                    period.
+                </p>
+            </details>
+            <div class="flex flex-wrap items-center gap-5">
+                <button class="primary-button" :disabled="processing">
+                    {{ processing ? 'Searching…' : 'Find a space' }}</button
+                ><Link :href="index()">Clear filters</Link>
+            </div>
+        </Form>
+        <div
+            v-if="listings.length"
+            class="grid gap-6 py-10 sm:grid-cols-2 lg:grid-cols-3"
+        >
+            <article
+                v-for="listing in listings"
+                :key="listing.reference"
+                class="space-card"
+                :class="`space-${listing.category}`"
+            >
+                <div
+                    class="flex aspect-[4/3] items-center justify-center bg-emerald-50 text-sm text-emerald-900"
+                >
+                    Photos not available
+                </div>
+                <Link :href="listing.url" class="card-copy">
+                    <p class="small">
+                        For {{ listing.purpose === 'sale' ? 'sale' : 'rent' }} ·
+                        {{ listing.category }}
+                    </p>
+                    <p class="price">
+                        {{ listing.price.currency }} {{ listing.price.amount
+                        }}<span
+                            v-if="listing.price.rental_period"
+                            class="text-sm"
+                        >
+                            / {{ listing.price.rental_period }}</span
+                        >
+                    </p>
+                    <h2 class="!text-xl">{{ listing.title }}</h2>
+                    <p class="muted">{{ listing.area }}, {{ listing.city }}</p>
+                    <p v-if="listing.category === 'house'" class="card-facts">
+                        <span v-if="listing.bedrooms !== null"
+                            >{{ listing.bedrooms }} beds</span
+                        ><span v-if="listing.bathrooms !== null"
+                            >{{ listing.bathrooms }} baths</span
+                        >
+                    </p>
+                    <p v-if="listing.size">
+                        {{ listing.size }} {{ listing.size_unit }}
+                    </p>
+                </Link>
+            </article>
+        </div>
+        <div v-else class="py-16">
+            <h2>No spaces found</h2>
+            <p class="muted pt-4">Try another area or clear your filters.</p>
+        </div>
+        <nav class="flex justify-between gap-4 pb-8" aria-label="Results pages">
+            <Link
+                v-if="pagination.previous"
+                :href="pagination.previous"
+                class="secondary-button"
+                >Previous</Link
+            ><Link
+                v-if="pagination.next"
+                :href="pagination.next"
+                class="secondary-button"
+                >Next</Link
+            >
+        </nav>
+    </section>
+</template>

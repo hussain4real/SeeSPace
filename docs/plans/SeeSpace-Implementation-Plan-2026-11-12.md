@@ -38,14 +38,14 @@ Existing cloud task **SeeSpace M3 baseline and contracts** (`6af5a6ed-0d70-8191-
 - Current runtime check: `herd php --version` reports PHP **8.6.0RC5**. Use Herd's project-aware commands, not the older global CLI observation below. Installed direct packages include Laravel **13.42.0**, Inertia Laravel **3.7.0**, Fortify **1.42.0** and Wayfinder **0.1.23**. No runtime or dependencies changed.
 - The current Codex catalog contains the SeeSpace project and this active design session. Cloud setup was reported validated in the assignment; this task did not rerun cloud setup or historical tests. Older catalog/setup paragraphs below describe their earlier inspection checkpoint.
 
-| Milestone | Current status               | Evidence / gate                                                                                                      |
-| --------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| M0        | In progress                  | Source/runtime/scaffold inspection done; full authority matrix and public-prop contracts remain future baseline work |
-| M1        | Selected on 12 November 2026 | Aminu chose A / Open Courtyard                                                                                       |
-| M2        | Accepted · 12 November 2026  | Six refinements and prototype accepted by Aminu; implementation `24395a5`                                            |
-| M3        | Scoped cloud handoff         | Four decisions approved as recorded above; remaining choices isolated; local shared-file writes pause after handoff  |
-| M4–M6     | Not started                  | Retain existing milestone dependencies and gates                                                                     |
-| M7        | Not started                  | Separate later authorization                                                                                         |
+| Milestone | Current status               | Evidence / gate                                                                                                                            |
+| --------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| M0        | In progress                  | Source/runtime/scaffold inspection done; full authority matrix and public-prop contracts remain future baseline work                       |
+| M1        | Selected on 12 November 2026 | Aminu chose A / Open Courtyard                                                                                                             |
+| M2        | Accepted · 12 November 2026  | Six refinements and prototype accepted by Aminu; implementation `24395a5`                                                                  |
+| M3        | Private review candidate     | Approved foundation implemented; [candidate evidence](SeeSpace-M3-Foundation-Review-2026-11-12.md); remaining policy/acceptance gates open |
+| M4–M6     | Not started                  | Retain existing milestone dependencies and gates                                                                                           |
+| M7        | Not started                  | Separate later authorization                                                                                                               |
 
 The unchanged source BRS and design brief retain historical Claude workflow wording. Codex-only work in this existing scaffold takes precedence; proposed business rules and open decisions remain proposed/open. Phase 1 visual exploration must not be counted as BRS P1 marketplace completion.
 

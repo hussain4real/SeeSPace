@@ -4,6 +4,10 @@
 
 Aminu accepted the six-refinement Open Courtyard prototype with “i love it, please proceed”. The accepted implementation is `24395a5af8f299ad23866f6ac29d1cd6b06aa64b` on local `feat/open-courtyard-prototype`. This accepts the M2 prototype and its flows, not the demo's unresolved product policies, production readiness, publication or deployment. The plan and Prompt 3 remain authoritative.
 
+## Current implementation checkpoint
+
+The verified frozen source now has a scoped cloud candidate. See the [M3 foundation review report](SeeSpace-M3-Foundation-Review-2026-11-12.md) for implemented contracts, actual checks and remaining gates. Its application head is `77d9765727b11bf2b06ffa8fbcbe83216f2923e7`; the private delivery manifest records the final documentation-inclusive head. This readiness document's original inventory and handoff descriptions below remain historical. The four approval scopes and unresolved decisions remain authoritative; M3/AT001/full AT003 acceptance is not claimed.
+
 ## Current approved decisions and frozen ownership
 
 Source: Aminu’s explicit reply **“proceed”** to the four decisions presented to him, relayed by coordinator thread `01a1a77a-6f67-7714-98c1-610ab2606021` on **12 November 2026**. Approval is limited to the wording below; earlier recommendations are not blanket approvals.
@@ -36,7 +40,7 @@ M3 covers AC001–AC004, DR001–DR004, SP001–SP004 and FR001–FR006: separat
 
 Independent work completed here: acceptance/decision tracking, source inventory, draft authority/response/test contracts and this ownership handoff. No schema, application logic, credentials, security settings or production data changed.
 
-## Existing boundary inventory
+## Historical boundary inventory before implementation
 
 - `routes/web.php`: `/` still renders scaffold Welcome; `/design-prototype` is development-only. Team dashboard retains auth/verified/membership middleware. Production public marketplace routes do not exist yet.
 - `resources/js/app.ts`: Welcome/prototype omit authenticated chrome; auth and settings/teams retain their existing layouts. Future public pages need an explicit layout rule when integrated.

@@ -1,6 +1,16 @@
 # SeeSpace progress and decisions
 
-12 November 2026 · Coordinator handoff · **Current gate: four scoped M3 approvals recorded; private handoff to existing cloud owner; remaining decisions isolated**
+12 November 2026 · Coordinator handoff · **Current gate: private M3 foundation candidate ready for independent review; affected policy decisions remain open**
+
+## M3 cloud candidate checkpoint · 12 November 2026
+
+The sole cloud writer implemented the approved secure-listing foundation from frozen `d3b39855e9345ea479f008bf15118c265d0113ac`. Application commits are `f70cc5ab974eacb323166cb466c268b112e89413` and `77d9765727b11bf2b06ffa8fbcbe83216f2923e7`. [Full candidate report, contracts, evidence and limits](SeeSpace-M3-Foundation-Review-2026-11-12.md) records the implementation and independent review checklist. A private bundle/patch manifest carries the exact final documentation-inclusive head. No public push/PR, merge or deployment occurred.
+
+Implemented: separate assets/listings/immutable revisions, individual publisher and revocable asset mandates, server policies, approved-snapshot public projection, city/area-only fields, guest persisted discovery/detail/filter/cursor paging/canonical/sitemap, no-store removal and private-prop/error exclusions. Existing prototype bytes and identity/team behavior are preserved. The homepage now opens real persisted discovery. Media uses an honest fallback; no uploads, live approval/issuance flow, enquiries or real map provider were activated.
+
+Current checks: **67 marketplace tests / 382 assertions; 187 full tests / 837 assertions**, Pint/PHPStan/frontend check/types/build passed. Disposable SQLite scaffold upgrade, new migration rollback/reapply passed. Existing Chromium smoke covered empty discovery at 1440/360, safe not-found and URL-preserving filter submission with no captured JavaScript errors. Populated browser flows, full accessibility, production DB concurrency, media and full AT003 were not tested or claimed.
+
+**Gate: independent M3 candidate review, not M3 completion.** Currency/period allowlists are empty pending D03; public publisher identity is omitted; unavailable records use interim generic 404 while history policy remains open. Asset-level uniqueness is deliberately unconstrained pending its decision. Account deletion can still orphan team ownership; new marketplace records fail closed if the publisher user disappears, but lifecycle/retention/transfer remains unresolved. Real operator/approval/media workflows await M4 authorization. The earlier baseline/handoff sections below are historical evidence, not the candidate's current status.
 
 ## Current M3 approvals and ownership freeze · 12 November 2026
 

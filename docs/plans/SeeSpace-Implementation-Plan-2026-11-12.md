@@ -1,6 +1,6 @@
 # SeeSpace implementation plan
 
-Version 1.9 • 12 November 2026 • Planning baseline, orchestration map and selected-direction prototype tracking for Aminu
+Version 1.11 • 12 November 2026 • Planning baseline, orchestration map and selected-direction prototype tracking for Aminu
 
 ## Direction and how to use this plan
 
@@ -8,9 +8,23 @@ Build SeeSpace entirely in Codex, including visual design, frontend and applicat
 
 The first product is a Nigeria-first public property marketplace. Anyone can browse houses and land for rent or sale without signing in. Publishers maintain inventory, moderators control publication, and seekers send nonbinding enquiries. Property management follows separately. Keep the property asset distinct from its public advertisement so later private records do not contaminate public responses.
 
+## Database decision · 12 November 2026
+
+Aminu’s latest instruction, **“Let stick to SQLite for now.”**, was relayed by coordinator thread `01a1a77a-6f67-7714-98c1-610ab2606021` on 12 November 2026. **SQLite remains the development/test default for now; the production database decision is deferred.** Previous disposable MySQL tests provide bounded concurrency evidence only and do not select MySQL as the application or production runtime. SQLite test results do not establish MySQL-style row-lock behavior.
+
+This decision is recorded in documentation only: no configuration, application behavior or database was changed. Existing integration evidence below remains historical validation of the named source; application tests were not rerun for this documentation update.
+
+## Next bounded work: M3 acceptance evidence · 12 November 2026
+
+Aminu requested continued work and safe local synchronization after PR merges. The procedure is recorded in `AGENTS.md`; this grants no merge/publication authority. GitHub PR #1 was rechecked: open draft, unmerged, `docs/phase-1-visual-directions` at `0109882c7895ad9e46f6e10bad6e9a0aa7168f71` targeting `dev` at `e45770f3371ff4ae72222a690e3ce527922ee29b`. Its tests workflow succeeded at that M1 head; it does not validate local M3. Fetch succeeded; local `dev`, `main` and `stage` match their remote refs. No local branch advance was needed.
+
+Continue M3 through the [current bounded acceptance handoff](SeeSpace-M3-Readiness-2026-11-12.md#current-bounded-m3-acceptance-handoff--12-november-2026): complete the persisted house/land × rent/sale discovery matrix and public-response privacy evidence using disposable SQLite. Current browser fixtures lack house-sale and land-rent journeys. Audit existing coverage before adding tests; report actual defects without expanding into M4 or resolving open policies. The existing cloud task owns backend/test work after verifying the frozen source; local owns this documentation/package and subsequent independent review. No cloud task was started in this preparation pass. Shared-file writes pause after handoff.
+
+M3 remains in progress, not blocked wholesale: public publisher identity, unavailable history, asset-level dual marketing and retention decisions block only their affected final contracts. The handoff separates these from ready verification work and gives unapproved recommendations grounded in the BRS. Earlier integration checks below are historical evidence, not reruns for this documentation-only preparation.
+
 ## Current local integration checkpoint · 12 November 2026
 
-**Integrated locally:** exact corrected candidate `80926dbbfcd68db0b761a51da5d7b22fb84cc225`, based on `56362c9936d37e8deb958c11409f63252118af8b`, on new branch `feat/m3-approved-pricing-local`. The original `feat/m3-open-courtyard-integration` remains at the frozen base; all earlier prototype/review branches and untracked generated images are preserved. The only subsequent local commit is this tracking update. No branch merge, push, PR or deployment.
+**Integrated locally:** exact corrected candidate `80926dbbfcd68db0b761a51da5d7b22fb84cc225`, based on `56362c9936d37e8deb958c11409f63252118af8b`, on new branch `feat/m3-approved-pricing-local`. The original `feat/m3-open-courtyard-integration` remains at the frozen base; all earlier prototype/review branches and untracked generated images are preserved. The integration tracking commit is `03d13138b1c6fe67429c0c29e5a8c57ff4f4ad04`; subsequent documentation-only preparation is recorded above. No branch merge, push, PR or deployment.
 
 Authority: Aminu approved NGN-only, total sale prices, monthly/yearly rent and the sole shared-team owner account-deletion rule, with the existing authorization for local integration and commit. Coordinator thread `01a1a77a-6f67-7714-98c1-610ab2606021` confirmed this bounded integration on 12 November. Cloud writer/reviewer stopped before local work; one local integration writer. This neither accepts all M3 nor approves a new retention/transfer/closure policy.
 

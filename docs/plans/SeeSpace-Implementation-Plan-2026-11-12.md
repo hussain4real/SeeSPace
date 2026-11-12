@@ -1,12 +1,18 @@
 # SeeSpace implementation plan
 
-Version 1.13 • 12 November 2026 • Planning baseline, orchestration map and selected-direction prototype tracking for Aminu
+Version 1.14 • 12 November 2026 • Planning baseline, orchestration map and selected-direction prototype tracking for Aminu
 
 ## Direction and how to use this plan
 
 Build SeeSpace entirely in Codex, including visual design, frontend and application logic. Work in the existing `/Users/amisha/www/seeSpace` scaffold, not a replacement starter kit. First approve a visual direction; then complete and approve a working UI prototype; only then implement marketplace business logic. Use the companion `SeeSpace-Codex-Prompts-2026-11-12.md` one milestone at a time. This document does not start implementation or authorize deployment.
 
 The first product is a Nigeria-first public property marketplace. Anyone can browse houses and land for rent or sale without signing in. Publishers maintain inventory, moderators control publication, and seekers send nonbinding enquiries. Property management follows separately. Keep the property asset distinct from its public advertisement so later private records do not contaminate public responses.
+
+## Independently reviewed M3 evidence integrated · 12 November 2026
+
+Cloud candidate `01ee79f052bf39672b96563feff7dd3c2082995d` from homepage base `3f4da1762e78acfdb148ed70d357fd9d9c33cf40` was verified and reviewed in an isolated local worktree. Only two browser fixture/test files, two new feature tests and the evidence report changed. No blocking finding; the exact two commits were fast-forwarded locally without a merge commit. [Independent review and limits](SeeSpace-M3-Acceptance-Independent-Review-2026-11-12.md) distinguish current local evidence from author claims.
+
+Independent local results: **24 new tests / 892 assertions; 264 full tests / 2,121 assertions; six browser regressions including 12 house/land × rent/sale journeys at 360/768/1440px**; frontend format/lint, types/build, changed-file Pint and configured PHPStan passed. Public-route HTML/Inertia/sitemap/error privacy, default-NGN eligibility and disposable SQLite fresh/scaffold upgrade/rollback/reapply were substantively inspected. No normal DB/configuration changes or publication. Original design, branches and generated assets remain. Full M3, real media, backup recovery, lifecycle/concurrency and policy gates remain open; this completes the bounded evidence slice, not milestone acceptance. Cloud is stopped; no overlapping writer.
 
 ## Restored Open Courtyard homepage · 12 November 2026
 

@@ -1,5 +1,11 @@
 # M3 readiness and ownership handoff
 
+## Bounded evidence slice completed locally · 12 November 2026
+
+The cloud slice below returned candidate `01ee79f052bf39672b96563feff7dd3c2082995d`, based on homepage `3f4da1762e78acfdb148ed70d357fd9d9c33cf40`. Independent local review found no blocker and integrated only its five test/report files by fast-forward cherry-pick. [Independent review](SeeSpace-M3-Acceptance-Independent-Review-2026-11-12.md) records 24 new tests/892 assertions, 264 full/2,121, six browser regressions (12 matrix journeys), and passed frontend/types/build/Pint/configured PHPStan checks. Prior statements below that this slice has not run or lacks house-sale/land-rent coverage are historical.
+
+No cloud writer is active. This closes the bounded four-combination/public-response/disposable-migration evidence task; it does not approve all M3 or start M4. Real media/SP003, DR004 restore/recovery, unavailable-history and publisher identity policies, asset-level simultaneous marketing, retention/recovery, full lifecycle/concurrency and accessibility/performance remain scoped gaps. Normal SQLite data/configuration and original UI are unchanged. Any next handoff must use the latest local tracking head, not the superseded source package; no new backend writer or source handoff was started in this review turn.
+
 ## Homepage supplement to the frozen source · 12 November 2026
 
 Use the refreshed private manifest head/tree, superseding `563c0e18e09e2d8407c15b4c728063182a50e105`. Cloud verification is completed/paused at that older head with no tracked edits/commits, no tests run and two empty untracked generated placeholders. Preserve those placeholders; do not treat them as completed coverage or overwrite the new source. Local was the sole writer for Aminu's requested homepage repair and pauses shared-file writes after packaging.

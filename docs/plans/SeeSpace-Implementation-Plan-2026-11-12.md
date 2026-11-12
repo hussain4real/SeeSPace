@@ -1,6 +1,6 @@
 # SeeSpace implementation plan
 
-Version 1.2 • 12 November 2026 • Planning baseline, orchestration map and Phase 1 tracking for Aminu
+Version 1.3 • 12 November 2026 • Planning baseline, orchestration map and selected-direction prototype tracking for Aminu
 
 ## Direction and how to use this plan
 
@@ -8,10 +8,11 @@ Build SeeSpace entirely in Codex, including visual design, frontend and applicat
 
 The first product is a Nigeria-first public property marketplace. Anyone can browse houses and land for rent or sale without signing in. Publishers maintain inventory, moderators control publication, and seekers send nonbinding enquiries. Property management follows separately. Keep the property asset distinct from its public advertisement so later private records do not contaminate public responses.
 
-### Current checkpoint: Phase 1 review, direction not selected
+### Current checkpoint: Open Courtyard selected; M2 local acceptance candidate
 
-Aminu subsequently authorized starting Phase 1 and requested the original BRS in `docs/` plus progress tracking. That authorization supersedes the planning-only status for this visual exploration; it does not authorize M2 or marketplace logic. The current scoped delivery contains two visual directions, four static desktop/mobile boards, rationale, proposed tokens and a local review page. **M1 remains in progress until Aminu selects a direction.**
+Aminu selected **A / Open Courtyard on 12 November 2026** and authorized the next frontend-only prototype stage. Its spacious, photography-led identity is the selected visual direction. This selection does not settle D01–D12. M2 is implemented and locally validated on `feat/open-courtyard-prototype`, based on `0109882c7895ad9e46f6e10bad6e9a0aa7168f71`. Public draft PR #1 remains the separately authorized M1 documentation/design delivery. No broader M2 publication, merge or deployment is authorized. **The next gate is Aminu's acceptance of the responsive prototype and F01–F07 before M3.**
 
+- [M2 prototype, walkthrough and validation evidence](../design/open-courtyard-prototype/README.md)
 - [Visual review and design notes](../design/phase-1/README.md) · [Local review page](../design/phase-1/review.html)
 - [Original BRS v1.1 DOCX](../SeeSpace_Business_Requirements_Specification_v1_1.docx), preserved unchanged with provenance and public-repository review recorded in the design notes.
 - [Progress, evidence and decision ledger](SeeSpace-Progress-2026-11-12.md), including completed artifacts, unrun checks and remaining gates.
@@ -19,13 +20,13 @@ Aminu subsequently authorized starting Phase 1 and requested the original BRS in
 - Current runtime check: `herd php --version` reports PHP **8.6.0RC5**. Use Herd's project-aware commands, not the older global CLI observation below. Installed direct packages include Laravel **13.42.0**, Inertia Laravel **3.7.0**, Fortify **1.42.0** and Wayfinder **0.1.23**. No runtime or dependencies changed.
 - The current Codex catalog contains the SeeSpace project and this active design session. Cloud setup was reported validated in the assignment; this task did not rerun cloud setup or historical tests. Older catalog/setup paragraphs below describe their earlier inspection checkpoint.
 
-| Milestone | Current status                      | Evidence / gate                                                                                                      |
-| --------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| M0        | In progress                         | Source/runtime/scaffold inspection done; full authority matrix and public-prop contracts remain future baseline work |
-| M1        | In progress; review candidate ready | A: Open Courtyard; B: City Index. Aminu must select; recommendation A is not approval                                |
-| M2        | Not started                         | Requires explicit M1 selection; no Vue prototype produced                                                            |
-| M3–M6     | Not started by this task            | Require their existing design, policy, security and acceptance gates                                                 |
-| M7        | Not started                         | Separate later authorization                                                                                         |
+| Milestone | Current status               | Evidence / gate                                                                                                      |
+| --------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| M0        | In progress                  | Source/runtime/scaffold inspection done; full authority matrix and public-prop contracts remain future baseline work |
+| M1        | Selected on 12 November 2026 | Aminu chose A / Open Courtyard                                                                                       |
+| M2        | Local acceptance candidate   | Responsive Vue/Inertia fixture prototype; F01–F07 checked at 360/768/1440; Aminu's acceptance pending                |
+| M3–M6     | Not started by this task     | Require their existing design, policy, security and acceptance gates                                                 |
+| M7        | Not started                  | Separate later authorization                                                                                         |
 
 The unchanged source BRS and design brief retain historical Claude workflow wording. Codex-only work in this existing scaffold takes precedence; proposed business rules and open decisions remain proposed/open. Phase 1 visual exploration must not be counted as BRS P1 marketplace completion.
 

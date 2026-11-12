@@ -1,8 +1,20 @@
 # SeeSpace progress and decisions
 
-12 November 2026 · Coordinator handoff · **Current gate: Aminu selects a visual direction**
+12 November 2026 · Coordinator handoff · **Current gate: Aminu accepts the M2 prototype and F01–F07**
 
-## Scope and ownership
+## Current M2 checkpoint
+
+Aminu selected **A / Open Courtyard on 12 November 2026** and authorized the next frontend-only stage. The local branch is `feat/open-courtyard-prototype`, based on `0109882c7895ad9e46f6e10bad6e9a0aa7168f71`. No overlapping writer was found; one explicitly scoped Impeccable asset producer generated three fictional property photos without editing code or docs. Untracked image originals are preserved.
+
+The earlier publication denial below was subsequently resolved by Aminu's explicit “Correct” authorization. [Draft PR #1](https://github.com/hussain4real/SeeSPace/pull/1) is open, targets `dev`, and contains the M1 delivery at exact head `0109882c7895ad9e46f6e10bad6e9a0aa7168f71`. Its `tests` / `ci` check succeeded at that head on 12 November 2026, 08:41:13 UTC. This historical CI result does not validate M2. The broader M2 implementation remains local; publishing it requires a separate decision.
+
+The portable M1 HTML was later saved successfully via Library's single-file path: `SeeSpace-Phase-1-Visual-Directions-2026-11-12.html`, Library ID `libfile_fde3_f-b956f61a7fec819196d9c8e17363834f_df41132c386c8191b1a0cecc1c16ef11`, version 0. The earlier prepared-upload failure below is historical, not a current delivery blocker.
+
+M2 is a local acceptance candidate. Public, publisher and operations views use shared in-memory fixtures; route access is limited to local/testing environments. F01–F07 passed in isolated Chrome at 360/768/1440. Frontend formatting/lint, Vue types, build, Pint, focused serial PHPStan and 41 Pest tests (126 assertions) passed. [M2 walkthrough and precise evidence/limits](../design/open-courtyard-prototype/README.md) records the tested surfaces and unrun checks. D01–D12 remain open except their existing explicitly confirmed parts. D05's hide-during-review behavior is a labelled simulation assumption.
+
+M2 portable review: `SeeSpace-Open-Courtyard-M2-Review-2026-11-12.html`, 12,865,553 bytes, Library ID `libfile_fde3_f-9229935858e48191895d221292651467_df41132c386c8191b1a0cecc1c16ef11`, version 0. Saved successfully; local identity metadata applied. Eighteen actual screen captures, evidence and the original BRS are embedded. Offline Chrome validation passed for all captures and 360/1440 review-page widths. The interactive prototype remains local at `http://127.0.0.1:8047/design-prototype`; the Library file is an acceptance review, not a hosted live application.
+
+## Historical M1 scope and ownership
 
 Authorized: local Phase 1 visual directions, original BRS in docs and tracking. The assignment also requested scoped commit/push under prior authorization: local commit succeeded, but automatic approval review blocked remote publication pending explicit user evidence. Owner: this local Codex session, “SeeSpace Phase 1 visual directions”. Baseline: `e45770f3371ff4ae72222a690e3ce527922ee29b` on `dev`; working tree initially clean. Remote matched that exact commit; no open PRs were found before creating the local delivery branch `docs/phase-1-visual-directions`.
 
@@ -18,8 +30,8 @@ Owned paths: `docs/PRODUCT.md`, original BRS DOCX, `docs/design/phase-1/`, this 
 | M1-BRS        | Preserve actual source                         | `docs/SeeSpace_Business_Requirements_Specification_v1_1.docx`; 58,793 bytes; SHA-256 and content/metadata publication check in design README                                             | Complete / Codex                            |
 | M1-DIRECTIONS | BO001, FR001–FR004, BR002–BR005, NFR001–NFR002 | Four generated boards cover desktop/mobile home, rental results and rental detail for two directions; same sample house/land inventory; rationale, proposed tokens and interaction notes | Review candidate ready / Aminu              |
 | M1-QA         | Direction artifacts only                       | All four boards visually reviewed; corrected mixed-inventory Rent state in A; literal fixture/purpose/price checks; review HTML inspected in Chrome                                      | Complete within static scope / Codex        |
-| M1-SELECTION  | M1 acceptance gate                             | A recommended for approachable discovery; B offers compact comparison. No selection received                                                                                             | **Pending / Aminu**                         |
-| M2            | Selected M1 + approval                         | Full Vue/Inertia prototype and F01–F07 have not started                                                                                                                                  | Blocked by selection gate                   |
+| M1-SELECTION  | M1 acceptance gate                             | Aminu selected A / Open Courtyard on 12 November 2026                                                                                                                                    | **Complete / Aminu**                        |
+| M2            | Selected M1 + approval                         | Local Vue/Inertia fixture prototype and responsive F01–F07 validation complete; human acceptance pending                                                                                 | Acceptance pending / Aminu                  |
 | M3–M7         | Existing milestone gates                       | No business logic or later management work performed                                                                                                                                     | Not started by this task                    |
 
 ## Decisions, recommendations and open questions
@@ -28,14 +40,14 @@ Owned paths: `docs/PRODUCT.md`, original BRS DOCX, `docs/design/phase-1/`, this 
 | ------------ | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | S01          | Confirmed instruction                  | Codex only; preserve this Laravel/Inertia/Vue scaffold and real auth/settings/teams                                                                                 |
 | S02          | Confirmed scope                        | Nigeria-first public houses and land marketplace; anonymous rent/sale browsing                                                                                      |
-| V01          | **Open**                               | Aminu selects A / Open Courtyard, B / City Index, or requests a specific revision                                                                                   |
+| V01          | **Selected · 12 Nov 2026**             | Aminu chose A / Open Courtyard; spacious photography-led identity. No additional rationale was supplied. Fix mobile heading/field separation and label mobile menus |
 | V02          | Proposed                               | Palette, fonts, spacing, image ratios, component states and responsive rules in design README; no design system approved                                            |
 | V03          | Design-study assumption                | Generated house/land scenes, fictional prices, real-city labels and “Demo publisher”. These do not replace SS101–SS106 in the source brief or approve launch cities |
 | D01–D12      | Open except explicitly confirmed parts | Preserve the existing plan's decision ledger; this aesthetic review settles none of its commercial, privacy, authority, lifecycle or service policies               |
 | D05 revision | Open                                   | Hide edited listing versus keep last approved immutable revision remains unresolved                                                                                 |
 | S03          | Explicit boundary                      | No verification claims, checkout, booking, public private contacts, P2/P3 navigation or real integrations                                                           |
 
-## Checks actually run
+## Historical M1 checks actually run
 
 - Git status, log, worktree list, active Codex thread catalog and remote `dev` read. Clean starting tree and expected baseline confirmed; no overlapping SeeSpace worktree/writer found.
 - Impeccable 3.9.1 context script reported missing PRODUCT.md. Existing plan and the full design brief supplied the strategic context; recorded it in `docs/PRODUCT.md`, retaining proposed brand personality and no selected identity. Read Impeccable init/shape/product/brand guidance and frontend-design. No live-mode config or application instrumentation added.
@@ -47,7 +59,7 @@ Owned paths: `docs/PRODUCT.md`, original BRS DOCX, `docs/design/phase-1/`, this 
 
 Unrun: app PHP tests, npm application type checks/build, authentication journeys, full WCAG audit, screen-reader journey, F01–F07, AT001–AT006 and cloud validation. No PHP/Vue/TypeScript or runtime configuration changed; these static documentation/image artifacts do not exercise app logic. No historical result is claimed as rerun. CI on the draft PR is separate evidence and must be associated with its exact commit.
 
-## Artifact index and remaining gaps
+## Historical M1 artifact index and remaining gaps
 
 - [Local review HTML](../design/phase-1/review.html)
 - Actual review-document screenshots: [1440 px desktop](../design/phase-1/review-desktop.png) and [360 px mobile](../design/phase-1/review-mobile.png)
@@ -60,7 +72,7 @@ Known visual-probe limits are explicit in the README: image lettering is not a f
 
 Library delivery attempt: the required prepared-upload helper failed before preparation with **“Library prepare_uploads is not available”**. No design-board Library IDs were returned; no successful upload is claimed. Local PNGs and the local review page remain the review deliverables. The existing source BRS Library ID is confirmed in the design README. Do not create duplicate uploads on the assumption this attempt succeeded.
 
-## Publication checkpoint
+## Historical publication checkpoint (superseded above)
 
 Artifact commit: `3c04501f28d5abea9ba5309048c3e30d0dd42e2a`. Automatic approval review rejected `git push -u origin docs/phase-1-visual-directions` to `https://github.com/hussain4real/SeeSPace.git` before execution. Stated reason: **“Pushing the branch creates an external repository commitment; the user authorized Phase 1 documentation and tracking but did not explicitly authorize publishing this branch to the remote.”**
 
@@ -68,4 +80,4 @@ Checked accessible user-message history after the denial; no materially new push
 
 ## Next permitted action
 
-Present A and B to Aminu. Record selection, date, rationale and requested modifications here; then begin M2 only after explicit selection. Preserve the existing plan's later product/policy gates. Do not merge or deploy this review branch as part of Phase 1.
+Present the validated local M2 candidate and F01–F07 to Aminu for acceptance or requested revisions. Preserve the existing plan's later product/policy gates. Do not publish the broader implementation, merge, deploy or begin M3 under the M1 publication authorization.

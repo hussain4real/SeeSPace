@@ -1,6 +1,6 @@
 # SeeSpace product context
 
-Recorded 12 November 2026 for Phase 1 visual exploration. This context summarizes the existing plan and BRS; it does not approve unresolved policies or a visual identity.
+Updated 12 November 2026: Aminu selected A / Open Courtyard and authorized M2's local frontend-only prototype. This context summarizes the existing plan and BRS; unresolved product policies remain open.
 
 ## Register
 
@@ -16,7 +16,7 @@ Help a visitor find a relevant property, understand its purpose and price basis,
 
 ## Brand personality
 
-The source design brief proposes calm, credible and welcoming. Phase 1 explores spacious discovery versus compact comparison; neither treatment is approved. Clear information should earn trust without verification claims.
+The source design brief proposes calm, credible and welcoming. Aminu selected Open Courtyard: spacious discovery, photography, deep jade and warm white. Use real accessible type and components; raster lettering is not a font specification. Clear information should earn trust without verification claims.
 
 ## Anti-references
 
@@ -40,4 +40,4 @@ The source brief proposes WCAG 2.2 AA, keyboard access, visible focus, labelled 
 - [Original BRS v1.1](SeeSpace_Business_Requirements_Specification_v1_1.docx)
 - [Phase 1 review](design/phase-1/README.md)
 
-No DESIGN.md or live-mode configuration is introduced at this selection gate: the public design system has not been selected and this task does not change the application.
+The local M2 prototype translates the selected composition into responsive components. Its product and policy assumptions remain subject to the implementation plan's decision gates. No live-mode instrumentation is introduced.

@@ -1,6 +1,28 @@
 # SeeSpace progress and decisions
 
-## R3 invitation ownership correction · 12 November 2026
+## Current local integration checkpoint · 12 November 2026
+
+**Integrated locally:** exact corrected candidate `80926dbbfcd68db0b761a51da5d7b22fb84cc225`, based on `56362c9936d37e8deb958c11409f63252118af8b`, on new branch `feat/m3-approved-pricing-local`. The original `feat/m3-open-courtyard-integration` remains at the frozen base; all earlier prototype/review branches and untracked generated images are preserved. The only subsequent local commit is this tracking update. No branch merge, push, PR or deployment.
+
+Authority: Aminu approved NGN-only, total sale prices, monthly/yearly rent and the sole shared-team owner account-deletion rule, with the existing authorization for local integration and commit. Coordinator thread `01a1a77a-6f67-7714-98c1-610ab2606021` confirmed this bounded integration on 12 November. Cloud writer/reviewer stopped before local work; one local integration writer. This neither accepts all M3 nor approves a new retention/transfer/closure policy.
+
+The independent cloud re-review (Library independent-report version 3) found R3 resolved and recommended this bounded integration. Local inspection confirms invitation creation/acceptance require surviving ownership and current issuer authority under the team lock. NGN month/year and sale totals are active in default configuration; sole shared owners cannot delete their account, rejection preserves session/state, personal-only behavior remains, and no automatic team closure/transfer was added. Open Courtyard, public allowlists, filter state and metadata contracts are preserved. Existing backend invitation roles can assign ownership; a dedicated transfer workflow remains absent, so do not mistake absence of that UI for absence of every backend ownership-assignment path.
+
+**Current-head local evidence:** package version 3 is 173,558 bytes, SHA-256 `79ce9b4f07279666ff97a1324fb3daaf6b31a0833c3676dbd87b60510c916d97`. All 40 manifest entries, bundle prerequisite/head, ancestry and both full/R3 patch reconstructions passed. Corrected tree: `1043f5fb85606a3ef40f20eba671a654bdba3880`.
+
+- Full local Pest suite on corrected source: **237 tests / 1,145 assertions passed** (disposable SQLite).
+- Disposable **MySQL 9.6, REPEATABLE-READ**: all **26 invitation tests / 127 assertions passed**, including the checked-in R3 rejection/state regression. The original independent R3 reproducer separately passed **1 test / 6 assertions**: no invitee membership, invitation did not repopulate the retained personal team. Its ordinary web request redirects with validation; the checked-in JSON case asserts 422.
+- **Seven current-head MySQL schedules passed:** competing owner deletions across two shared teams; demotion/deletion in both orders; new-team creation/account deletion in both orders; personal-owner deletion/invitation acceptance in both orders. Acceptance-first blocked sole-owner deletion and retained 2 members/1 owner; deletion-first prevented acceptance. These use separate processes and actual candidate actions/controllers with bounded barriers, not a load test. The temporary socket-only instance was stopped afterward; existing databases were never used.
+- Frontend formatting/lint, types and build passed locally. Root-checkout build refreshed ignored assets. Required `pint --dirty --format agent` passed with no dirty PHP files; this is not a fresh full formatting audit. PHPStan and authenticated mobile deletion checks on this exact head are **independent cloud evidence**, not new local reruns.
+- **Four populated browser regressions passed** against the integrated local checkout: filters/navigation/pagination/refresh/reset; canonical/OG/noindex lifecycle; Open Courtyard keyboard/focus/reduced-motion interactions; NGN monthly/yearly/sale presentation and comparison separation. Results are recorded in the delivery evidence; no historical test result substitutes for these reruns.
+
+Evidence: `/tmp/seespace-m3-pricing-corrected/evidence/`. No application schema migration ran against the normal project database; only disposable test schemas were used. No dependencies, credentials or security settings were changed. The underlying BRS and approved decisions are unchanged.
+
+**Remaining gates:** M3 acceptance and full AT001/AT003; publisher identity, unavailable historical details and asset-level simultaneous marketing; shared-personal-team recovery/dedicated transfer; account/publisher retention, audit/moderation/media/operations; full accessibility, performance and launch readiness. Retained personal teams and publisher/assets/revisions after account deletion are not assigned a new retention policy. Seven MySQL probes are bounded evidence, not proof of every invitation/closure/issuer-removal/FK/deadlock schedule, PostgreSQL behavior or deployed isolation. Prior cloud statements that MySQL was unavailable remain true for that executor; current local probes above supersede the earlier lack of current-head engine evidence only within their tested scope.
+
+Earlier checkpoints below are historical and are superseded by this current integration status.
+
+## Historical cloud R3 invitation ownership correction · 12 November 2026
 
 Independent review rejected `1fde324d1a792846c7dee46250779b6d250563cc` for a surviving former-admin invitation that could repopulate an ownerless personal team. Application correction `76a45c6bce19b175379b10bffe152c4507a001d4` now requires surviving ownership and current issuer permission under the team lock for acceptance; creation also locks and reauthorizes. No automatic cleanup/closure or retention/transfer policy was added. Personal-only deletion and all prior pricing/UI behavior are preserved.
 

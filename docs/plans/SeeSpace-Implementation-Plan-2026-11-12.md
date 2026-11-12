@@ -1,12 +1,24 @@
 # SeeSpace implementation plan
 
-Version 1.12 • 12 November 2026 • Planning baseline, orchestration map and selected-direction prototype tracking for Aminu
+Version 1.13 • 12 November 2026 • Planning baseline, orchestration map and selected-direction prototype tracking for Aminu
 
 ## Direction and how to use this plan
 
 Build SeeSpace entirely in Codex, including visual design, frontend and application logic. Work in the existing `/Users/amisha/www/seeSpace` scaffold, not a replacement starter kit. First approve a visual direction; then complete and approve a working UI prototype; only then implement marketplace business logic. Use the companion `SeeSpace-Codex-Prompts-2026-11-12.md` one milestone at a time. This document does not start implementation or authorize deployment.
 
 The first product is a Nigeria-first public property marketplace. Anyone can browse houses and land for rent or sale without signing in. Publishers maintain inventory, moderators control publication, and seekers send nonbinding enquiries. Property management follows separately. Keep the property asset distinct from its public advertisement so later private records do not contaminate public responses.
+
+## Restored Open Courtyard homepage · 12 November 2026
+
+Aminu reported that `/` displayed listings instead of the accepted homepage. Both routes invoked `PublicListingController::index`, which rendered `marketplace/Index` and resolved the Inertia URL to `/listings`; existing tests assumed that shared component and browser regressions began at results. The root now has a distinct `home` action and `marketplace/Home` component, matching the accepted split courtyard hero, emerald/sage identity, clear mobile fields and editorial discovery. The logo returns home; search, Rent/Buy and discovery links reach real `/listings` filters. Search drafts survive Back. Reduced-motion preferences disable the short search-to-results transition.
+
+The hero is explicitly labelled an illustration, not inventory. The homepage uses the existing public resource and visibility scope for at most three newest approved summaries, with deterministic ties and city/area-only discovery counts limited to those featured spaces. Empty inventory stays empty. Listing cards retain keyboard/touch quick actions; no invented photos, neighbourhood facts, precise map or publisher identity are supplied. Photo peek/map synchronization remain unavailable on real records without approved media/coordinates. The sample prototype remains separate and unchanged.
+
+Local validation: **240 PHP tests / 1,229 assertions; five populated browser regressions; frontend formatting/lint, TypeScript, build, required Pint and configured PHPStan passed.** The new root regression covers distinct component/URL, safe props, visibility and ordering; guest and signed-in empty-state coverage remains. Browser coverage adds desktop 1440px/mobile 360px homepage, search, Back, logo, reduced motion and canonical/OG/robots recovery, alongside the existing results/detail/filter/pricing regressions. The disposable browser bootstrap now ignores the normal Vite hot file and disables SSR only for its test app. An initial new fixture-order assertion and browser selector-escaping error were corrected before these final passes.
+
+The actual `https://seespace.test/` was visually verified at desktop and 360px: root remains root, the labelled courtyard hero renders, inventory is honestly empty, Buy/search filters reach results, Back preserves inputs, and keyboard submission/logo navigation work. Existing local APP_URL still yields `http://localhost:8000` canonicals, and the Vite websocket warning remains; settings were not changed. No normal database mutation, dependencies, publication or policy change. Current evidence: `/tmp/seespace-home-restoration/evidence/`. No new concurrency probes, full accessibility/performance audit or full M3 acceptance is claimed; the existing 2.6 MB hero asset remains a performance follow-up.
+
+Cloud verification is paused at `563c0e18e09e2d8407c15b4c728063182a50e105`, with no tracked edits/commits or tests run; its two empty untracked generated test placeholders must not overwrite this handoff. The refreshed private source manifest supersedes that head. Local writes pause after packaging; the next cloud slice remains bounded M3 acceptance evidence under the readiness handoff, with independent review before integration.
 
 ## Local site schema repair · 12 November 2026
 

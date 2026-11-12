@@ -18,7 +18,7 @@ beforeEach(function () {
 function publicFixture(array $attributes = []): Listing
 {
     $listing = Listing::factory()->create();
-    $revision = ListingRevision::factory()->for($listing)->create([...$attributes, 'approved_at' => now()]);
+    $revision = ListingRevision::factory()->for($listing)->create(['approved_at' => now(), ...$attributes]);
     $listing->forceFill(['public_revision_id' => $revision->id])->save();
 
     return $listing;
@@ -159,7 +159,7 @@ test('home discovery and public error responses expose no private shared state',
     config(['app.debug' => true]);
     Route::get('/marketplace-error-test', fn () => throw new RuntimeException('PRIVATE-EXCEPTION-SENTINEL'))->middleware('web')->name('marketplace.error-test');
 
-    $this->get(route('home'))->assertOk()->assertDontSee($viewer->name)->assertInertia(fn (Assert $page) => $page->component('marketplace/Index')->missing('auth')->missing('teams'));
+    $this->get(route('home'))->assertOk()->assertDontSee($viewer->name)->assertInertia(fn (Assert $page) => $page->component('marketplace/Home')->missing('auth')->missing('teams'));
     $this->get('/marketplace-error-test')->assertInternalServerError()->assertExactJson(['message' => 'Unable to load listings.'])->assertDontSee('PRIVATE-EXCEPTION-SENTINEL');
     $this->get(route('marketplace.index', ['purpose' => 'invalid']), ['X-Inertia' => 'true'])->assertUnprocessable()->assertJsonPath('component', 'marketplace/InvalidFilters')->assertJsonMissingPath('props.auth');
 });
@@ -181,3 +181,31 @@ test('otherwise valid cursors reject nonboolean directions with 422', function (
 
     $this->getJson(route('marketplace.index', ['cursor' => $cursor]))->assertUnprocessable()->assertJsonPath('errors.cursor.0', 'Invalid pagination cursor.');
 })->with(['array' => [[]], 'null' => [null], 'string' => ['true'], 'zero' => [0], 'one' => [1], 'float' => [1.5]]);
+
+test('home is a distinct private-safe page with only three latest approved listings', function () {
+    publicFixture(['title' => 'Older approved', 'approved_at' => now()->subDay()]);
+    $latest = publicFixture(['title' => 'Latest courtyard', 'approved_at' => now()]);
+    publicFixture(['title' => 'Second courtyard', 'approved_at' => now()->subMinute()]);
+    publicFixture(['title' => 'Third courtyard', 'approved_at' => now()->subMinutes(2)]);
+    $withdrawn = publicFixture(['title' => 'PRIVATE-WITHDRAWN-HOME']);
+    $withdrawn->forceFill(['withdrawn_at' => now()])->save();
+    ListingRevision::factory()->for($latest)->create(['title' => 'PRIVATE-PENDING-HOME']);
+    $this->actingAs(User::factory()->create(['name' => 'PRIVATE-HOME-VIEWER']));
+    Session::put('inertia.flash_data', ['secret' => 'PRIVATE-HOME-FLASH']);
+    Http::preventStrayRequests();
+
+    $response = $this->get(route('home', ['private' => 'PRIVATE-HOME-QUERY']), ['X-Inertia' => 'true'])
+        ->assertOk()->assertHeader('Cache-Control', 'no-store, private')
+        ->assertJsonPath('component', 'marketplace/Home')->assertJsonPath('url', '/')
+        ->assertJsonPath('props.metadata.canonical', rtrim(config('app.url'), '/').'/')
+        ->assertJsonCount(3, 'props.listings')
+        ->assertJsonPath('props.listings.0.title', 'Latest courtyard');
+    expect(array_keys($response->json('props')))->toEqual(['listings', 'metadata']);
+    expect(array_keys($response->json('props.listings.0')))->toEqual(['reference', 'url', 'title', 'description', 'purpose', 'category', 'city', 'area', 'price', 'bedrooms', 'bathrooms', 'size', 'size_unit', 'media']);
+    foreach (['PRIVATE-', 'Older approved', 'publisher_id', 'private_address'] as $private) {
+        $response->assertDontSee($private);
+        $this->get(route('home'))->assertOk()->assertDontSee($private);
+    }
+    $this->get(route('marketplace.index'), ['X-Inertia' => 'true'])->assertJsonPath('component', 'marketplace/Index');
+    Http::assertNothingSent();
+});

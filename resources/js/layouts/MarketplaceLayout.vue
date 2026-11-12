@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { login } from '@/routes';
+import { home, login } from '@/routes';
 import { index } from '@/routes/marketplace';
 import '../../css/prototype.css';
 import '../../css/marketplace.css';
@@ -10,7 +10,7 @@ import '../../css/marketplace.css';
         <a href="#marketplace-content" class="skip-link">Skip to content</a>
         <header class="site-header">
             <div class="wrap header-inner">
-                <Link :href="index()" class="wordmark"
+                <Link :href="home()" class="wordmark" aria-label="SeeSpace home"
                     ><span class="brand-mark" aria-hidden="true">⌑</span
                     >SeeSpace<span class="brand-dot">.</span></Link
                 >

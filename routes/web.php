@@ -10,7 +10,7 @@ use App\Http\Controllers\Teams\TeamInvitationController;
 use App\Http\Middleware\EnsureTeamMembership;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [PublicListingController::class, 'index'])->name('home');
+Route::get('/', [PublicListingController::class, 'home'])->name('home');
 
 Route::get('/listings', [PublicListingController::class, 'index'])->name('marketplace.index');
 Route::get('/listings/{reference}', [PublicListingController::class, 'show'])->name('marketplace.show');

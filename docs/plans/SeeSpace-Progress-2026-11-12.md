@@ -1,5 +1,15 @@
 # SeeSpace progress and decisions
 
+## Homepage restoration checkpoint · 12 November 2026
+
+Source: Aminu reported that the actual root opened listings instead of the approved homepage; coordinator thread `01a1a77a-6f67-7714-98c1-610ab2606021` authorized this bounded local repair. Root/results had shared one controller action/component and the results URL resolver; the prior browser suite missed root entirely. `/` now renders distinct `marketplace/Home`, using the accepted Open Courtyard hero/search and explicitly labelled illustration. `/listings` remains the real filtered backend. Logo, Rent/Buy, search and editorial links use their correct destinations; search drafts persist through Back. Public props reuse the existing allowlisted resource, at most three visible approved revisions, honest empty/no-media states and no invented neighbourhood facts/identity/coordinates. The sample prototype is untouched.
+
+Actual reruns passed: **240 PHP tests / 1,229 assertions**, **five populated browser regressions**, Pint, configured PHPStan, frontend formatting/lint, types and build. New coverage exercises separate root rendering, privacy/visibility/order, desktop/mobile search and history, canonical/OG/noindex lifecycle. Disposable browser tests now isolate themselves from the running Vite/SSR development service. Initial fixture timestamp precedence and test-selector escaping failures were fixed and rerun; these were test harness issues, not hidden passing results. Current evidence and disposable-fixture screenshots: `/tmp/seespace-home-restoration/evidence/`.
+
+Actual Herd root was inspected at desktop/360px with empty inventory, Buy/search, Back, keyboard submission and logo return. Root stays `/`. The pre-existing APP_URL canonical origin and HMR websocket warning remain unchanged, so this is not a clean-console/local-origin pass. No current concurrency or full accessibility/performance audit; the reused 2.6 MB hero is not newly optimized. Full M3 acceptance and existing product/lifecycle gates remain open. No normal data/configuration change, push/PR/merge/deployment.
+
+Cloud is completed/paused at `563c0e18e09e2d8407c15b4c728063182a50e105` with no tracked changes or tests run and only two empty untracked test placeholders. The refreshed same-identity private source package freezes this local repair plus tracking; use its exact manifest head/tree. One local writer prepared it, then shared-file writes pause for the coordinator to resume the bounded cloud verification. Preserve all earlier branches/assets.
+
 ## Local site schema repair · 12 November 2026
 
 Aminu reported `{"message":"Unable to load listings."}` on the actual Herd site, `https://seespace.test/`. The 18:32–18:33 local log entries identified SQLite `no such table: listing_revisions`; `bootstrap/app.php` deliberately hides internal errors behind that public response. The integrated source was ahead of the normal local database: seven scaffold migrations had run and only `2026_11_12_124017_create_marketplace_foundation_tables` was pending. HTTPS uses Herd PHP 8.6; no stale frontend build or empty-inventory defect caused this 500.

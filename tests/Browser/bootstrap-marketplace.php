@@ -2,6 +2,7 @@
 
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Vite;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
@@ -39,6 +40,8 @@ function marketplaceBrowserApp(bool $initialize = false): Application
     $app = require dirname(__DIR__, 2).'/bootstrap/app.php';
     $app->useEnvironmentPath($directory);
     $app->make(Kernel::class)->bootstrap();
+    $app->make(Vite::class)->useHotFile($directory.'/unused-hot');
+    config(['inertia.ssr.enabled' => false]);
     Http::preventStrayRequests();
     Mail::fake();
     Notification::fake();

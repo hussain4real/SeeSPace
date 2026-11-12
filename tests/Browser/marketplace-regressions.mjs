@@ -425,3 +425,92 @@ void test('approved pricing displays NGN monthly yearly and sale totals without 
         false,
     );
 });
+
+void test('homepage stays at root and searches real results with safe history and metadata', async () => {
+    const title = 'Find a space. Make it yours.';
+    const description =
+        'Houses to call home. Land to build on. Explore houses and land for rent or sale with SeeSpace.';
+    for (const width of [1440, 360]) {
+        await call('Emulation.setDeviceMetricsOverride', {
+            width,
+            height: 1000,
+            deviceScaleFactor: 1,
+            mobile: width === 360,
+        });
+        await call('Emulation.setEmulatedMedia', {
+            features: [
+                {
+                    name: 'prefers-reduced-motion',
+                    value: width === 360 ? 'reduce' : 'no-preference',
+                },
+            ],
+        });
+        await load('/');
+        assert.equal(await evaluate('location.pathname'), '/');
+        await waitFor(
+            '!!document.querySelector("#home-heading") && document.querySelectorAll(".public-card").length === 3',
+        );
+        await assertHead('/', title, description);
+        assert.equal(
+            await evaluate(
+                'document.querySelector(".hero-photo figcaption").textContent.includes("not a listed property")',
+            ),
+            true,
+        );
+        assert.equal(
+            await evaluate(
+                'document.querySelectorAll(".public-media img").length',
+            ),
+            0,
+        );
+        assert.equal(
+            await evaluate(
+                'document.querySelector(".wordmark").getAttribute("href")',
+            ),
+            '/',
+        );
+        await screenshot(`home-${width}`);
+        await setField('city', 'Test City');
+        await setField('area', 'Test Area');
+        await setField('category', 'house');
+        await evaluate(
+            'document.querySelector(".home-search").requestSubmit()',
+        );
+        await waitFor(
+            'location.pathname === "/listings" && !!document.querySelector("#search-panel")',
+        );
+        assert.equal((await formValues()).city, 'Test City');
+        assert.equal((await formValues()).area, 'Test Area');
+        assert.equal((await formValues()).category, 'house');
+        assert.equal((await formValues()).purpose, 'rent');
+        await waitFor(
+            'document.querySelectorAll(".public-card").length === 12',
+        );
+        await evaluate('history.back()');
+        await waitFor(
+            'location.pathname === "/" && !!document.querySelector("#home-heading")',
+        );
+        assert.equal(
+            await evaluate('document.querySelector("[name=city]").value'),
+            'Test City',
+        );
+        await assertHead('/', title, description);
+        await evaluate(
+            'document.querySelector(".marketplace-nav a[href*=sale]").click()',
+        );
+        await waitFor(
+            'location.pathname === "/listings" && document.querySelector("[name=purpose]")?.value === "sale"',
+        );
+        await evaluate('document.querySelector(".wordmark").click()');
+        await waitFor(
+            'location.pathname === "/" && !!document.querySelector("#home-heading")',
+        );
+        await assertHead('/', title, description);
+        await load('/listings/unknown');
+        await waitFor('!!document.querySelector("meta[name=robots]")');
+        await evaluate('document.querySelector(".wordmark").click()');
+        await waitFor('!!document.querySelector("#home-heading")');
+        await assertHead('/', title, description);
+    }
+    await call('Emulation.setEmulatedMedia', { features: [] });
+});

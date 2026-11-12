@@ -572,3 +572,162 @@
         transform: none;
     }
 }
+
+.marketplace .home-hero {
+    padding-top: 0;
+    align-items: stretch;
+}
+.marketplace .home-hero .hero-copy {
+    min-width: 0;
+}
+.marketplace .home-hero .hero-photo {
+    height: auto;
+    min-height: 580px;
+}
+.marketplace .home-hero .hero-photo figcaption {
+    background: linear-gradient(transparent, #0c3027eb);
+}
+.marketplace .home-search-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 12px;
+    padding: 20px;
+}
+.marketplace .home-search-fields label {
+    display: block;
+    font-size: 0.875rem;
+}
+.marketplace .home-search-fields input,
+.marketplace .home-search-fields select {
+    width: 100%;
+    min-height: 48px;
+    margin-top: 8px;
+    border: 1px solid #82998b;
+    border-radius: 4px;
+    padding: 10px 12px;
+    background: #fff;
+    color: var(--ink);
+}
+.marketplace .home-search-fields .primary-button {
+    align-self: end;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 48px;
+}
+.marketplace .home-listings .section-heading {
+    gap: 24px;
+    flex-wrap: wrap;
+}
+.marketplace .home-listings .hero-note {
+    margin-bottom: 12px;
+}
+.marketplace .home-empty {
+    padding: 40px;
+    border-radius: 8px;
+    background: var(--homes-gradient);
+}
+.marketplace .home-empty p {
+    max-width: 62ch;
+    margin-block: 12px 20px;
+    color: var(--muted);
+}
+.marketplace .home-empty a {
+    display: inline-flex;
+    gap: 16px;
+    min-height: 44px;
+    align-items: center;
+}
+.marketplace .home-promise {
+    margin-block: 64px;
+}
+.marketplace .home-discovery-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 24px;
+}
+.marketplace .home-discovery-card {
+    padding: 40px;
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: end;
+    min-height: 330px;
+    color: #fff;
+    background: linear-gradient(130deg, #326a57, #073c2e);
+}
+.marketplace .home-discovery-land {
+    background: linear-gradient(130deg, #617843, #304222);
+}
+.marketplace .home-discovery-card h3 {
+    font-size: 2.4rem;
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    margin-block: 24px 16px;
+}
+.marketplace .home-discovery-card p {
+    max-width: 40ch;
+}
+.marketplace .home-discovery-card .area-action {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 24px;
+}
+@media (min-width: 641px) and (max-width: 1000px) {
+    .marketplace .home-hero {
+        grid-template-columns: 1fr 0.8fr;
+        gap: 28px;
+    }
+    .marketplace .home-hero h1 {
+        font-size: 3.2rem;
+    }
+    .marketplace .home-search-fields .home-property,
+    .marketplace .home-search-fields button {
+        grid-column: 1 / -1;
+    }
+}
+@media (max-width: 640px) {
+    .marketplace .home-hero {
+        grid-template-columns: 1fr;
+        gap: 32px;
+        padding-bottom: 40px;
+    }
+    .marketplace .home-hero .hero-copy {
+        padding-top: 0;
+    }
+    .marketplace .home-hero h1 {
+        font-size: 3rem;
+    }
+    .marketplace .home-hero .hero-photo {
+        height: 330px;
+        min-height: 0;
+        border-top-left-radius: 100px;
+    }
+    .marketplace .home-search-fields {
+        grid-template-columns: 1fr;
+    }
+    .marketplace .home-search-fields button {
+        width: 100%;
+    }
+    .marketplace .home-empty,
+    .marketplace .home-discovery-card {
+        padding: 28px;
+    }
+    .marketplace .home-discovery-grid {
+        grid-template-columns: 1fr;
+    }
+    .marketplace .home-promise {
+        margin-block: 40px;
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .marketplace .home-search,
+    .marketplace .marketplace-search {
+        view-transition-name: discovery-search;
+    }
+    ::view-transition-group(discovery-search) {
+        animation-duration: 180ms;
+    }
+}

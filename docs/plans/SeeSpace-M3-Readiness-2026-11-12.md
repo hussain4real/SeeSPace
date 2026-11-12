@@ -1,5 +1,15 @@
 # M3 readiness and ownership handoff
 
+## Homepage supplement to the frozen source · 12 November 2026
+
+Use the refreshed private manifest head/tree, superseding `563c0e18e09e2d8407c15b4c728063182a50e105`. Cloud verification is completed/paused at that older head with no tracked edits/commits, no tests run and two empty untracked generated placeholders. Preserve those placeholders; do not treat them as completed coverage or overwrite the new source. Local was the sole writer for Aminu's requested homepage repair and pauses shared-file writes after packaging.
+
+Application source now changes: `/` has its own controller action and `marketplace/Home`, accepted Open Courtyard styling, labelled illustrative hero and real allowlisted approved summaries/empty state. Results stay at `/listings`; search and logo navigation, remembered form inputs and Inertia metadata lifecycle are covered. No policy defaults, normal database/schema/configuration/dependency changes or fabricated real data. The earlier statement that source differs only in docs/tests is historical and no longer describes the current handoff.
+
+Current local evidence: **240 tests / 1,229 assertions; five populated browser regressions; Pint, configured PHPStan, frontend lint/formatting, types and build passed.** Actual Herd desktop/mobile root and empty-state navigation were inspected. APP_URL canonical origin and HMR warning remain known local configuration limitations; the existing 2.6 MB hero has not received a performance audit. No new concurrency or full accessibility audit. Details and failure/retry history are in the plan/progress. The browser bootstrap deliberately uses built assets and disables SSR only within the disposable test app.
+
+Resume the bounded acceptance scope below after verifying bundle, all patch reconstructions and manifest: audit existing tests first, retain the new homepage coverage, complete meaningful house/land × rent/sale and privacy/migration gaps using disposable SQLite only. No M4, redesign or application fix without reporting a reproduced defect. The cloud task remains the sole backend/test writer when the coordinator resumes it; return an immutable candidate for independent local review. No public publication, merge, deployment or real-user operations.
+
 ## Local repair supplement to the frozen source · 12 November 2026
 
 Before starting the bounded slice below, use the refreshed manifest head that includes the local empty-inventory regression and feature-test Vite/SSR isolation. The former handoff `b184909e160d29d79041d8309ce2d4d7c7f71d79` is superseded by this supplement's frozen package. The actual Mac site failed because its existing marketplace migration had not been applied; the inspected additive migration was backed up/rehearsed and then applied without seeding or changing existing rows. This local database operation is not part of the source bundle and is not permission to migrate any other non-disposable database. Inspect migration status after source integration and make required local schema steps explicit; do not hide a schema failure as an empty inventory or blindly run migrations on unknown data.

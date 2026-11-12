@@ -15,6 +15,19 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PublicListingController extends Controller
 {
+    public function home(Request $request): InertiaResponse
+    {
+        $revisions = ListingRevision::query()->publiclyVisible()
+            ->orderByDesc('listing_revisions.approved_at')->orderBy('public_id')->limit(3)->get();
+        $metadata = ['title' => 'Find a space. Make it yours.', 'description' => 'Houses to call home. Land to build on. Explore houses and land for rent or sale with SeeSpace.', 'canonical' => $this->canonical('/')];
+        Inertia::resolveUrlUsing(fn () => route('home', absolute: false));
+
+        return Inertia::render('marketplace/Home', [
+            'listings' => $revisions->map(fn (ListingRevision $revision) => (new PublicListingResource($revision))->resolve($request))->all(),
+            'metadata' => $metadata,
+        ])->withViewData('marketplaceMetadata', $metadata);
+    }
+
     public function index(DiscoveryRequest $request): InertiaResponse
     {
         $filters = array_filter($request->validated(), fn ($value) => $value !== null && $value !== '');

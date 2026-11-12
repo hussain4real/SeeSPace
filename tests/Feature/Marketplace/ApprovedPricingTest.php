@@ -20,12 +20,11 @@ test('empty migrated inventory renders public discovery without external service
     }
     Http::preventStrayRequests();
 
-    foreach ([route('home'), route('marketplace.index')] as $url) {
+    foreach (['home' => 'marketplace/Home', 'marketplace.index' => 'marketplace/Index'] as $route => $component) {
+        $url = route($route);
         $this->get($url)->assertOk()->assertInertia(fn (Assert $page) => $page
-            ->component('marketplace/Index')
+            ->component($component)
             ->has('listings', 0)
-            ->where('pagination.next', null)
-            ->where('pagination.previous', null)
             ->missing('auth'));
         $this->get($url, ['X-Inertia' => 'true'])->assertOk()
             ->assertJsonCount(0, 'props.listings')

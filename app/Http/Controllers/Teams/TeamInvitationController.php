@@ -8,11 +8,14 @@ use App\Http\Requests\Teams\CreateTeamInvitationRequest;
 use App\Http\Requests\Teams\RespondToTeamInvitationRequest;
 use App\Models\Team;
 use App\Models\TeamInvitation;
+use App\Models\User;
 use App\Notifications\Teams\TeamInvitation as TeamInvitationNotification;
+use App\Rules\ValidTeamInvitation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Validator;
 use Inertia\Inertia;
 
 class TeamInvitationController extends Controller
@@ -63,7 +66,10 @@ class TeamInvitationController extends Controller
         $user = $request->user();
 
         DB::transaction(function () use ($user, $invitation) {
-            $team = $invitation->team;
+            $user = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+            $team = Team::whereKey($invitation->team_id)->lockForUpdate()->firstOrFail();
+            $invitation = TeamInvitation::whereKey($invitation->id)->lockForUpdate()->firstOrFail();
+            Validator::make(['invitation' => $invitation], ['invitation' => [new ValidTeamInvitation($user)]])->validate();
 
             $team->memberships()->firstOrCreate(
                 ['user_id' => $user->id],

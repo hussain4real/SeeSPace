@@ -14,6 +14,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -114,9 +115,12 @@ class TeamController extends Controller
      */
     public function switch(Request $request, Team $team): RedirectResponse
     {
-        abort_unless($request->user()->belongsToTeam($team), 403);
-
-        $request->user()->switchTeam($team);
+        DB::transaction(function () use ($request, $team): void {
+            $user = User::whereKey($request->user()->id)->lockForUpdate()->firstOrFail();
+            $team = Team::whereKey($team->id)->lockForUpdate()->firstOrFail();
+            abort_unless($user->belongsToTeam($team), 403);
+            $user->switchTeam($team);
+        });
 
         return back();
     }
@@ -126,21 +130,18 @@ class TeamController extends Controller
      */
     public function leave(Request $request, Team $team): RedirectResponse
     {
-        Gate::authorize('leave', $team);
+        DB::transaction(function () use ($request, $team): void {
+            $user = User::whereKey($request->user()->id)->lockForUpdate()->firstOrFail();
+            $team = Team::whereKey($team->id)->lockForUpdate()->firstOrFail();
+            $team->memberships()->orderBy('id')->lockForUpdate()->get();
+            Gate::authorize('leave', $team);
 
-        $user = $request->user();
-
-        $fallbackTeam = $user->isCurrentTeam($team)
-            ? $user->fallbackTeam($team)
-            : null;
-
-        $team->memberships()
-            ->where('user_id', $user->id)
-            ->delete();
-
-        if ($fallbackTeam) {
-            $user->switchTeam($fallbackTeam);
-        }
+            $fallbackTeam = $user->isCurrentTeam($team) ? $user->fallbackTeam($team) : null;
+            $team->memberships()->where('user_id', $user->id)->delete();
+            if ($fallbackTeam) {
+                $user->switchTeam($fallbackTeam);
+            }
+        });
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('You left the team ":name"', ['name' => $team->name])]);
 
@@ -153,23 +154,40 @@ class TeamController extends Controller
     public function destroy(DeleteTeamRequest $request, Team $team): RedirectResponse
     {
         $user = $request->user();
-        $fallbackTeam = $user->isCurrentTeam($team)
-            ? $user->fallbackTeam($team)
-            : null;
+        $affectedIds = User::where('current_team_id', $team->id)
+            ->orWhereHas('teamMemberships', fn ($query) => $query->where('team_id', $team->id))
+            ->pluck('id')->push($user->id)->unique()->sort()->values();
 
-        DB::transaction(function () use ($user, $team) {
-            User::where('current_team_id', $team->id)
-                ->where('id', '!=', $user->id)
-                ->each(fn (User $affectedUser) => $affectedUser->switchTeam($affectedUser->personalTeam()));
+        DB::transaction(function () use ($request, $user, $team, $affectedIds): void {
+            $affectedUsers = User::whereKey($affectedIds)->orderBy('id')->lockForUpdate()->get();
+            $team = Team::whereKey($team->id)->lockForUpdate()->firstOrFail();
+            $memberships = $team->memberships()->orderBy('id')->lockForUpdate()->get();
+            Gate::authorize('delete', $team);
+            if ($request->validated('name') !== $team->name) {
+                throw ValidationException::withMessages(['name' => __('The team name does not match.')]);
+            }
 
+            // Never acquire a newly discovered user lock after the team lock.
+            $currentUserIds = User::where('current_team_id', $team->id)->pluck('id');
+            if ($memberships->pluck('user_id')->merge($currentUserIds)->diff($affectedUsers->modelKeys())->isNotEmpty()) {
+                throw ValidationException::withMessages(['name' => __('Team membership changed. Please review the team and try again.')]);
+            }
+
+            foreach ($affectedUsers as $affectedUser) {
+                if (! $affectedUser->isCurrentTeam($team)) {
+                    continue;
+                }
+                $fallback = $affectedUser->id === $user->id
+                    ? $affectedUser->fallbackTeam($team)
+                    : $affectedUser->personalTeam();
+                if ($fallback) {
+                    $affectedUser->switchTeam($fallback);
+                }
+            }
             $team->invitations()->delete();
             $team->memberships()->delete();
             $team->delete();
         });
-
-        if ($fallbackTeam) {
-            $user->switchTeam($fallbackTeam);
-        }
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Team deleted.')]);
 

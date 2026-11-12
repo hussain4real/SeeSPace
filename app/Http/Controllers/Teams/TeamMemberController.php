@@ -22,7 +22,9 @@ class TeamMemberController extends Controller
         $newRole = TeamRole::from($request->validated('role'));
 
         DB::transaction(function () use ($team, $user, $newRole): void {
+            $user = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
             $team = Team::whereKey($team->id)->lockForUpdate()->firstOrFail();
+            $team->memberships()->orderBy('id')->lockForUpdate()->get();
 
             Gate::authorize('updateMember', $team);
 
@@ -54,7 +56,9 @@ class TeamMemberController extends Controller
     public function destroy(Team $team, User $user): RedirectResponse
     {
         DB::transaction(function () use ($team, $user): void {
+            $user = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
             $team = Team::whereKey($team->id)->lockForUpdate()->firstOrFail();
+            $team->memberships()->orderBy('id')->lockForUpdate()->get();
 
             Gate::authorize('removeMember', $team);
 

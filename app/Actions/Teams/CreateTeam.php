@@ -15,6 +15,9 @@ class CreateTeam
     public function handle(User $user, string $name, bool $isPersonal = false): Team
     {
         return DB::transaction(function () use ($user, $name, $isPersonal) {
+            User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+            $user->refresh();
+
             $team = Team::create([
                 'name' => $name,
                 'is_personal' => $isPersonal,

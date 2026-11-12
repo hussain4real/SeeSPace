@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\TeamRole;
+use App\Http\Requests\Teams\RespondToTeamInvitationRequest;
 use App\Models\Team;
 use App\Models\TeamInvitation;
 use App\Models\User;
@@ -310,4 +311,18 @@ test('expired invitations cannot be accepted', function () {
     $response->assertSessionHasErrors('invitation');
 
     expect($invitedUser->fresh()->belongsToTeam($team))->toBeFalse();
+});
+
+test('invitation acceptance rechecks accepted state after request validation', function () {
+    $owner = User::factory()->create();
+    $user = User::factory()->create();
+    $team = $owner->personalTeam();
+    $invitation = TeamInvitation::factory()->create(['team_id' => $team->id, 'invited_by' => $owner->id, 'email' => $user->email, 'role' => 'member']);
+    $this->app->afterResolving(RespondToTeamInvitationRequest::class, function () use ($invitation) {
+        $invitation->update(['accepted_at' => now()]);
+    });
+
+    $this->actingAs($user)->post(route('invitations.accept', $invitation))->assertSessionHasErrors('invitation');
+
+    $this->assertDatabaseMissing('team_members', ['team_id' => $team->id, 'user_id' => $user->id]);
 });

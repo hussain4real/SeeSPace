@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 class TeamInvitationController extends Controller
@@ -25,14 +26,19 @@ class TeamInvitationController extends Controller
      */
     public function store(CreateTeamInvitationRequest $request, Team $team): RedirectResponse
     {
-        Gate::authorize('inviteMember', $team);
+        $invitation = DB::transaction(function () use ($request, $team): TeamInvitation {
+            $user = User::whereKey($request->user()->id)->lockForUpdate()->firstOrFail();
+            $team = Team::whereKey($team->id)->lockForUpdate()->firstOrFail();
+            $this->ensureTeamHasOwner($team, 'email');
+            Gate::forUser($user)->authorize('inviteMember', $team);
 
-        $invitation = $team->invitations()->create([
-            'email' => $request->validated('email'),
-            'role' => TeamRole::from($request->validated('role')),
-            'invited_by' => $request->user()->id,
-            'expires_at' => now()->addDays(3),
-        ]);
+            return $team->invitations()->create([
+                'email' => $request->validated('email'),
+                'role' => TeamRole::from($request->validated('role')),
+                'invited_by' => $user->id,
+                'expires_at' => now()->addDays(3),
+            ]);
+        });
 
         Notification::route('mail', $invitation->email)
             ->notify(new TeamInvitationNotification($invitation));
@@ -70,6 +76,11 @@ class TeamInvitationController extends Controller
             $team = Team::whereKey($invitation->team_id)->lockForUpdate()->firstOrFail();
             $invitation = TeamInvitation::whereKey($invitation->id)->lockForUpdate()->firstOrFail();
             Validator::make(['invitation' => $invitation], ['invitation' => [new ValidTeamInvitation($user)]])->validate();
+            $this->ensureTeamHasOwner($team, 'invitation');
+            $inviter = $invitation->inviter()->first();
+            if (! $inviter || ! Gate::forUser($inviter)->allows('inviteMember', $team)) {
+                throw ValidationException::withMessages(['invitation' => __('This invitation is no longer authorized. Ask a current team owner to send a new invitation.')]);
+            }
 
             $team->memberships()->firstOrCreate(
                 ['user_id' => $user->id],
@@ -84,6 +95,16 @@ class TeamInvitationController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Invitation accepted.')]);
 
         return to_route('dashboard');
+    }
+
+    /**
+     * The caller holds the team lock shared by deletion and membership writers.
+     */
+    private function ensureTeamHasOwner(Team $team, string $errorField): void
+    {
+        if ($team->memberships()->where('role', TeamRole::Owner)->orderBy('id')->lockForUpdate()->first() === null) {
+            throw ValidationException::withMessages([$errorField => __('This team has no owner and cannot accept new invitations or members.')]);
+        }
     }
 
     /**

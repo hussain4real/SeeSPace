@@ -514,3 +514,178 @@ void test('homepage stays at root and searches real results with safe history an
     }
     await call('Emulation.setEmulatedMedia', { features: [] });
 });
+
+void test('all four persisted category and purpose journeys retain their own details on desktop tablet and mobile', async () => {
+    for (const width of [1440, 768, 360]) {
+        await call('Emulation.setDeviceMetricsOverride', {
+            width,
+            height: 1000,
+            deviceScaleFactor: 1,
+            mobile: width === 360,
+        });
+        for (const fixture of fixtures.matrix) {
+            await load('/listings');
+            await evaluate('document.querySelector("details").open=true');
+            const filters = {
+                purpose: fixture.purpose,
+                category: fixture.category,
+                city: fixture.city,
+                area: fixture.area,
+                currency: 'NGN',
+                rental_period: fixture.period ?? '',
+                min_price: fixture.amount,
+                max_price: fixture.amount,
+                sort: 'price_asc',
+            };
+            for (const [name, value] of Object.entries(filters)) {
+                if (name !== 'rental_period' || fixture.period !== null) {
+                    await setField(name, value);
+                }
+            }
+            await evaluate('document.querySelector("form").requestSubmit()');
+            await waitFor(
+                `document.querySelectorAll('.public-card').length===1 && document.querySelector('.public-card h2')?.textContent===${JSON.stringify(fixture.title)}`,
+            );
+            const searchPath = await evaluate(
+                'location.pathname+location.search',
+            );
+            const card = await evaluate(
+                `document.querySelector('.public-card').textContent.replace(/\\s+/g,' ').trim()`,
+            );
+            for (const text of [
+                fixture.title,
+                fixture.city,
+                fixture.area,
+                `NGN ${fixture.amount}`,
+                `${fixture.size} square metres`,
+                'Photos not available',
+            ])
+                assert.ok(
+                    card.includes(text),
+                    `${fixture.title}: missing ${text}`,
+                );
+            assert.ok(
+                card.includes(
+                    fixture.purpose === 'sale'
+                        ? ' total'
+                        : `per ${fixture.period}`,
+                ),
+            );
+            if (fixture.category === 'land')
+                assert.doesNotMatch(card, /beds|baths/);
+            else {
+                assert.ok(card.includes(`${fixture.bedrooms} beds`));
+                assert.ok(card.includes(`${fixture.bathrooms} baths`));
+            }
+            assert.equal(
+                await evaluate(
+                    'document.querySelectorAll(".public-media img").length',
+                ),
+                0,
+            );
+            await evaluate(
+                'document.querySelector(".public-card").scrollIntoView({block:"center"})',
+            );
+            await screenshot(
+                `matrix-${fixture.category}-${fixture.purpose}-${width}-results`,
+            );
+            await evaluate(
+                `document.querySelector('.public-card h2 a').click()`,
+            );
+            await waitFor(
+                `document.querySelector('h1')?.textContent===${JSON.stringify(fixture.title)}`,
+            );
+            const detail = `/listings/${fixture.reference}`;
+            await assertHead(
+                detail,
+                fixture.title,
+                `${fixture.category} for ${fixture.purpose} in ${fixture.area}, ${fixture.city}.`,
+            );
+            const details = await evaluate(
+                `({location:document.querySelector('.detail-location').textContent.trim(),description:document.querySelector('.detail-description p').textContent,price:document.querySelector('.detail-summary .public-price').textContent.trim(),facts:Object.fromEntries([...document.querySelectorAll('.detail-summary dt')].map(e=>[e.textContent.trim(),e.nextElementSibling.textContent.trim().replace(/\\s+/g,' ')])),text:document.querySelector('.detail-summary').textContent})`,
+            );
+            assert.equal(details.location, `${fixture.area}, ${fixture.city}`);
+            assert.equal(details.description, fixture.description);
+            assert.equal(details.price, `NGN ${fixture.amount}`);
+            assert.equal(details.facts.Size, `${fixture.size} square metres`);
+            assert.equal(
+                details.facts.Property,
+                fixture.category === 'house' ? 'House' : 'Land',
+            );
+            if (fixture.category === 'land') {
+                assert.equal(details.facts.Bedrooms, undefined);
+                assert.equal(details.facts.Bathrooms, undefined);
+            } else {
+                assert.equal(details.facts.Bedrooms, String(fixture.bedrooms));
+                assert.equal(
+                    details.facts.Bathrooms,
+                    String(fixture.bathrooms),
+                );
+            }
+            assert.ok(
+                details.text.includes(
+                    fixture.purpose === 'sale'
+                        ? 'Sale total'
+                        : `Per ${fixture.period}`,
+                ),
+            );
+            if (fixture.purpose === 'sale')
+                assert.doesNotMatch(details.text, /Per month|Per year/);
+            assert.equal(
+                await evaluate(
+                    'document.querySelectorAll(".detail-media img").length',
+                ),
+                0,
+            );
+            assert.ok(
+                await evaluate(
+                    'document.querySelector(".detail-media").textContent.includes("Photos not available")',
+                ),
+            );
+            await screenshot(
+                `matrix-${fixture.category}-${fixture.purpose}-${width}-detail`,
+            );
+            await load(detail);
+            await assertHead(
+                detail,
+                fixture.title,
+                `${fixture.category} for ${fixture.purpose} in ${fixture.area}, ${fixture.city}.`,
+            );
+            await evaluate('history.back()');
+            await waitFor(
+                `location.pathname+location.search===${JSON.stringify(searchPath)} && !!document.querySelector('form')`,
+            );
+            const restored = await formValues();
+            for (const [name, value] of Object.entries(filters))
+                assert.equal(restored[name], value);
+            await load(searchPath);
+            await waitFor(
+                'document.querySelectorAll(".public-card").length===1',
+            );
+            await setField('city', 'No matching disposable city');
+            await evaluate('document.querySelector("form").requestSubmit()');
+            await waitFor(
+                'document.querySelectorAll(".public-card").length===0 && location.search.includes("No")',
+            );
+            assert.ok(
+                await evaluate(
+                    '!!document.querySelector(".marketplace-empty")',
+                ),
+            );
+            await evaluate(
+                '[...document.querySelectorAll("a")].find(e=>e.textContent==="Clear filters").click()',
+            );
+            await waitFor(
+                'location.search==="" && document.querySelectorAll(".public-card").length===12',
+            );
+            observations.push({
+                journey: `${fixture.category}-${fixture.purpose}`,
+                width,
+                card,
+                details,
+                restored,
+                emptyAndReset: true,
+            });
+        }
+    }
+});

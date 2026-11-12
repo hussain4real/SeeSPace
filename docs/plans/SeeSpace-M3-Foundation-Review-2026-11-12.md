@@ -4,6 +4,49 @@
 
 The approved foundation is implemented on an isolated cloud branch. This is a partial M3 candidate, not M3 acceptance, full AT003, production security or a launch decision. No M4 workflow or M5 enquiry delivery was activated. Local integration must follow independent review of the exact artifact.
 
+## Correction checkpoint: R1 and R2
+
+The independent reviewer rejected candidate `8e22154a479a4ccba7b603d6de02485ca6c24ebc` for two reproducible P2 browser defects. Both were reproduced here before correction: editable filters reset on a reactive change, and initial canonical/OG metadata duplicated. `evidence/correction/browser-before.log` records two failing regression tests. The corrected application commit is `6f8a8c8582de57daec9f0fbfe8f0742da9fdde6f`; the replacement manifest records the final documentation-inclusive head. This supersedes the earlier candidate recommendation and current-check claims below; earlier implementation evidence remains historical.
+
+- **R1:** `resources/js/pages/marketplace/Index.vue` now holds all eleven editable filters in one reactive object. Only new navigation props reset that state; unrelated field changes cannot restore old server values. No production currency/period defaults were added.
+- **R2:** `resources/views/app.blade.php` marks fallback title/description/canonical/OG/robots entries with Inertia's `data-inertia` keys. Error pages use the same robots `head-key`. The installed Inertia head manager adopts, replaces and removes these entries rather than leaving stale server tags. This follows [Inertia v3 head management](https://inertiajs.com/docs/v3/the-basics/title-and-meta); the installed Laravel component and Vue/core implementations were inspected.
+- **Cursor validation:** `DiscoveryRequest` now rejects nonboolean direction values even when the sort/reference fields are otherwise valid. Six dataset cases isolate array, null, string, zero, one and float directions. This is a bounded input-shape correction, not a pagination redesign.
+
+### Checks rerun for this correction
+
+| Check                          | Actual author result                                                                                                                                            |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Marketplace Pest               | **74 passed, 408 assertions**                                                                                                                                   |
+| Full Pest                      | **194 passed, 863 assertions**, including existing auth/team/prototype coverage                                                                                 |
+| Pint                           | Dirty and full project formatting passed                                                                                                                        |
+| PHPStan                        | Zero errors, `--memory-limit=512M --no-progress`                                                                                                                |
+| Frontend formatting/lint       | `npm run check:fix` passed; 96 files linted, zero warnings/errors                                                                                               |
+| TypeScript                     | `npm run types:check` passed                                                                                                                                    |
+| Build                          | `NODE_USE_ENV_PROXY=1 npm run build` passed; existing optional fontaine fallback warning remains                                                                |
+| Populated Chromium regressions | **2 passed** after final build/formatting, with 17 synthetic listings in explicitly disposable SQLite                                                           |
+| Integrity                      | Whitespace checks passed; dependency locks, marketplace policy config, schema, accepted prototype and existing identity/team source unchanged by the correction |
+
+The committed `tests/Browser/marketplace-regressions.mjs` uses Node's built-in test runner and an existing fresh Chromium CDP profile. It does not install a browser dependency. R1 enters city/area/currency/period/counts before price/sort, verifies all values before and after submission, checks 12 + 4 ordered results, refreshes page two, returns to page one and clears filters. R2 verifies exactly one current canonical/description/OG set after hydration, results/detail navigation, missing-page recovery, hard detail load and Back/Forward navigation; no stale noindex survives. Runtime JavaScript exceptions are asserted absent. Console/network errors are not a separate automated assertion. Screenshots of populated desktop results/detail and mobile results/detail were opened for inspection; no horizontal overflow was measured at 360px. Screenshots remain local and are not included in the replacement Library package.
+
+Browser bootstrap/seed/router fixtures are committed under `tests/Browser`. They require a dedicated `/tmp/seespace-m3-browser-*` directory, refuse to overwrite an existing database, force SQLite and test configuration before boot, and fake mail/notifications while preventing stray framework HTTP requests. Only the harness supplies synthetic `XTS`/`test-period` values. Reproduce with installed project dependencies and an existing Chromium:
+
+```bash
+export SEESPACE_BROWSER_DIRECTORY="$(mktemp -d /tmp/seespace-m3-browser-XXXXXX)"
+export APP_URL=http://127.0.0.1:8098
+php tests/Browser/seed-marketplace.php
+php -S 127.0.0.1:8098 -t public tests/Browser/serve-marketplace.php
+# In another terminal using the same directory and APP_URL:
+chromium --headless --remote-debugging-address=127.0.0.1 --remote-debugging-port=8099 --user-data-dir="$SEESPACE_BROWSER_DIRECTORY/chrome" about:blank
+# In another terminal with the same SEESPACE_BROWSER_DIRECTORY:
+node --test tests/Browser/marketplace-regressions.mjs
+```
+
+Use the executor's existing PHP/Chromium command names and sandbox flags as appropriate; the cloud run used the already installed isolated PHP container and Chromium. Stop those local processes afterward. The tests accept loopback URLs only. Final logs and JSON observations are under `evidence/correction`; original schema rehearsal evidence is under `evidence/historical`. The correction changes no migrations; rollback/reapply was not repeated, while the full suite and fresh browser fixture migrations ran on disposable SQLite.
+
+**Remaining gates unchanged:** independent review of the exact replacement head before local integration; full visual acceptance; D03 money basis; public publisher display identity; historical unavailable details; asset-level simultaneous marketing; account-deletion ownership/retention/transfer. The known account-deletion team-orphaning risk remains high and unwaived. Production-engine row-lock races, approval/suspension concurrency, media processing, full accessibility/load/restore testing and full AT001/AT003 remain unproven. This correction supplies no new approval, lifecycle audit, media, enquiry or external-service workflow and does not authorize M4 or publication.
+
+## Historical foundation author report (pre-correction)
+
 ## Source and ownership
 
 - Frozen input/base: `d3b39855e9345ea479f008bf15118c265d0113ac`.
@@ -61,7 +104,7 @@ All checks below ran against the current candidate, not historical results. PHP 
 | Browser smoke                                                      | Existing Chromium, local-only preview with empty disposable inventory: 1440px/360px discovery, 360px not-found, return navigation and submitted purpose/city URL retention; no horizontal overflow or captured JS exceptions/console errors |
 | Source integrity                                                   | Git whitespace checks; original BRS, dependency locks, accepted prototype and owner-fix files unchanged                                                                                                                                     |
 
-The initial CLI screenshot attempt stalled after loading the page; a separate existing-Chromium CDP session completed the bounded smoke check. Browser host DBus/NSS/font-cache warnings are environmental, not a clean-browser-console claim for that first attempt. Final smoke screenshots and browser results are included in the private delivery. Populated listing browser journeys, photo/media lifecycle, browser accessibility/zoom/keyboard matrices, Node 22 parity, MySQL/PostgreSQL migration/locking, load/performance and concurrent moderator/owner workflows were **not run**.
+The initial CLI screenshot attempt stalled after loading the page; a separate existing-Chromium CDP session completed the bounded smoke check. Browser host DBus/NSS/font-cache warnings are environmental, not a clean-browser-console claim for that first attempt. Original smoke screenshots remain local; browser JSON is retained as historical evidence. At that earlier checkpoint, populated listing browser journeys, photo/media lifecycle, browser accessibility/zoom/keyboard matrices, Node 22 parity, MySQL/PostgreSQL migration/locking, load/performance and concurrent moderator/owner workflows were **not run**.
 
 The first focused tests exposed missing client asset-version headers and a whole-HTML comparison affected by font preload state; the tests were corrected to use the real client version and compare the disclosure contract. Review also tightened empty prohibited-field handling, integer range comparison and malformed cursor rejection. Final results above include those changes.
 

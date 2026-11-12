@@ -2,7 +2,15 @@
 
 12 November 2026 · Coordinator handoff · **Current gate: private M3 foundation candidate ready for independent review; affected policy decisions remain open**
 
-## M3 cloud candidate checkpoint · 12 November 2026
+## M3 correction checkpoint · 12 November 2026
+
+Independent review returned candidate `8e22154a479a4ccba7b603d6de02485ca6c24ebc` for R1 filter resets and R2 stale Inertia metadata. Both were reproduced and corrected in `6f8a8c8582de57daec9f0fbfe8f0742da9fdde6f`, with repeatable populated browser regressions and a small boolean cursor validation fix. Replacement manifest identifies the exact final head; local review has not integrated it.
+
+Current reruns: **74 marketplace tests / 408 assertions; 194 full tests / 863 assertions; two populated browser regressions passed**. Pint/PHPStan/frontend lint-format/types/build passed. Browser checks cover edit order, 12 + 4 ordered pagination, refresh/return/reset, unique current metadata, noindex recovery and detail/results history at desktop/mobile widths. [Updated report](SeeSpace-M3-Foundation-Review-2026-11-12.md) separates current results from historical evidence and records reproducible fixtures.
+
+Policy gates, missing operational workflows, account-deletion risk and M3 acceptance remain unchanged. No public push/PR, merge, deployment, production data or M4 work. Stop for independent re-review of the replacement artifact before sequential local integration. The earlier checkpoint below is historical.
+
+## Historical M3 cloud candidate checkpoint · 12 November 2026
 
 The sole cloud writer implemented the approved secure-listing foundation from frozen `d3b39855e9345ea479f008bf15118c265d0113ac`. Application commits are `f70cc5ab974eacb323166cb466c268b112e89413` and `77d9765727b11bf2b06ffa8fbcbe83216f2923e7`. [Full candidate report, contracts, evidence and limits](SeeSpace-M3-Foundation-Review-2026-11-12.md) records the implementation and independent review checklist. A private bundle/patch manifest carries the exact final documentation-inclusive head. No public push/PR, merge or deployment occurred.
 

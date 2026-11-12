@@ -1,12 +1,27 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
+import { useMarketplaceSearchFeedback } from '@/composables/useMarketplaceSearchFeedback';
 import { home, login } from '@/routes';
 import { index } from '@/routes/marketplace';
 import '../../css/prototype.css';
 import '../../css/marketplace.css';
+const { announcement, captureIntent } = useMarketplaceSearchFeedback();
 </script>
 <template>
-    <div class="prototype marketplace">
+    <div
+        class="prototype marketplace"
+        @click.capture="captureIntent"
+        @submit.capture="captureIntent"
+    >
+        <p
+            id="search-status"
+            class="sr-only"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+        >
+            {{ announcement }}
+        </p>
         <a href="#marketplace-content" class="skip-link">Skip to content</a>
         <header class="site-header">
             <div class="wrap header-inner">

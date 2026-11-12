@@ -573,6 +573,14 @@
     }
 }
 
+.marketplace #results-heading {
+    scroll-margin-top: 24px;
+}
+.marketplace #results-heading:focus {
+    outline: 3px solid #bd6b27;
+    outline-offset: 4px;
+}
+
 .marketplace .home-hero {
     padding-top: 0;
     align-items: stretch;

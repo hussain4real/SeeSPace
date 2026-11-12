@@ -1,12 +1,16 @@
 # SeeSpace implementation plan
 
-Version 1.15 • 12 November 2026 • Planning baseline, orchestration map and selected-direction prototype tracking for Aminu
+Version 1.16 • 12 November 2026 • Planning baseline, orchestration map and selected-direction prototype tracking for Aminu
 
 ## Direction and how to use this plan
 
 Build SeeSpace entirely in Codex, including visual design, frontend and application logic. Work in the existing `/Users/amisha/www/seeSpace` scaffold, not a replacement starter kit. First approve a visual direction; then complete and approve a working UI prototype; only then implement marketplace business logic. Use the companion `SeeSpace-Codex-Prompts-2026-11-12.md` one milestone at a time. This document does not start implementation or authorize deployment.
 
 The first product is a Nigeria-first public property marketplace. Anyone can browse houses and land for rent or sale without signing in. Publishers maintain inventory, moderators control publication, and seekers send nonbinding enquiries. Property management follows separately. Keep the property asset distinct from its public advertisement so later private records do not contaminate public responses.
+
+## Search accessibility correction · 12 November 2026
+
+Addressed the prior BODY-focus/no-status observation with a bounded frontend change. Explicit search/filter/pagination visits now focus the results heading and update one persistent polite count/empty status; initial/history/background visits remain quiet. Editing during a pending results request preserves the newer draft/focus. No query/private details enter announcements. [Behavior, tests and limits](SeeSpace-M3-Search-Accessibility-2026-11-12.md) records **7 browser regressions**, **58 public tests / 1,110 assertions**, scoped formatting, all lint, types/build and actual-site keyboard/mobile checks. A native keyboard event-timing failure was corrected and rerun. Full formatting still flags two pre-existing documentation files; no full screen-reader/WCAG claim. Backend/data/policies unchanged; M3 remains gated and cloud idle.
 
 ## Disposable recovery and accessibility checkpoint · 12 November 2026
 

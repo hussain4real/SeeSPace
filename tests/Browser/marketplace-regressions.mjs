@@ -689,3 +689,219 @@ void test('all four persisted category and purpose journeys retain their own det
         }
     }
 });
+
+void test('explicit searches announce once and focus results without hijacking edits or history', async () => {
+    await call('Emulation.setDeviceMetricsOverride', {
+        width: 360,
+        height: 1000,
+        deviceScaleFactor: 1,
+        mobile: true,
+    });
+    await call('Emulation.setEmulatedMedia', {
+        features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
+    });
+    await load('/');
+    assert.equal(
+        await evaluate(
+            'document.querySelectorAll("#search-status[role=status][aria-live=polite]").length',
+        ),
+        1,
+    );
+    assert.equal(
+        await evaluate('document.querySelector("#search-status").textContent'),
+        '',
+    );
+    await evaluate(`window.__searchAnnouncements=[]; window.__resultsFocusCount=0;
+        new MutationObserver(()=>{const text=document.querySelector('#search-status')?.textContent;if(text)window.__searchAnnouncements.push(text)}).observe(document.querySelector('#search-status'),{childList:true,subtree:true,characterData:true});
+        document.addEventListener('focusin',e=>{if(e.target.id==='results-heading')window.__resultsFocusCount++});`);
+    await setField('city', 'Test City');
+    await setField('category', 'house');
+    await evaluate('document.querySelector(".home-search").requestSubmit()');
+    await waitFor(
+        'document.activeElement.id === "results-heading" && document.querySelector("#search-status").textContent === "12 spaces on this page."',
+    );
+    assert.deepEqual(await evaluate('window.__searchAnnouncements'), [
+        '12 spaces on this page.',
+    ]);
+    assert.equal(
+        await evaluate('getComputedStyle(document.activeElement).outlineStyle'),
+        'solid',
+    );
+    await call('Input.dispatchKeyEvent', {
+        type: 'keyDown',
+        key: 'Tab',
+        code: 'Tab',
+        windowsVirtualKeyCode: 9,
+    });
+    await call('Input.dispatchKeyEvent', {
+        type: 'keyUp',
+        key: 'Tab',
+        code: 'Tab',
+        windowsVirtualKeyCode: 9,
+    });
+    assert.notEqual(await evaluate('document.activeElement.tagName'), 'BODY');
+    await evaluate(
+        '[...document.querySelectorAll(".marketplace-pagination a")].find(e=>e.textContent==="Next").focus()',
+    );
+    await call('Input.dispatchKeyEvent', {
+        type: 'keyDown',
+        key: 'Enter',
+        code: 'Enter',
+        windowsVirtualKeyCode: 13,
+    });
+    await call('Input.dispatchKeyEvent', {
+        type: 'keyUp',
+        key: 'Enter',
+        code: 'Enter',
+        windowsVirtualKeyCode: 13,
+    });
+    await waitFor(
+        'document.activeElement.id === "results-heading" && document.querySelector("#search-status").textContent === "5 spaces on this page."',
+    );
+    assert.deepEqual(await evaluate('window.__searchAnnouncements'), [
+        '12 spaces on this page.',
+        '5 spaces on this page.',
+    ]);
+    const focusCount = await evaluate('window.__resultsFocusCount');
+    await evaluate('history.back()');
+    await waitFor(
+        '!location.search.includes("cursor") && document.querySelectorAll(".public-card").length===12',
+    );
+    assert.equal(await evaluate('window.__resultsFocusCount'), focusCount);
+    assert.equal(
+        await evaluate('document.querySelector("#search-status").textContent'),
+        '',
+    );
+    assert.equal((await formValues()).city, 'Test City');
+    await evaluate('history.forward()');
+    await waitFor(
+        'location.search.includes("cursor") && document.querySelectorAll(".public-card").length===5',
+    );
+    assert.equal(await evaluate('window.__resultsFocusCount'), focusCount);
+    assert.equal(
+        await evaluate('document.querySelector("#search-status").textContent'),
+        '',
+    );
+
+    await call('Network.enable');
+    await call('Network.emulateNetworkConditions', {
+        offline: false,
+        latency: 350,
+        downloadThroughput: -1,
+        uploadThroughput: -1,
+    });
+    try {
+        await evaluate('document.querySelector("form").requestSubmit()');
+        await waitFor(
+            'document.querySelector(".search-actions button").disabled',
+        );
+        await evaluate('document.querySelector("[name=city]").focus()');
+        await setField('city', 'Typing while waiting');
+        await waitFor(
+            '!document.querySelector(".search-actions button").disabled && document.querySelector("#search-status").textContent==="12 spaces on this page."',
+        );
+        assert.equal(
+            await evaluate('document.activeElement.getAttribute("name")'),
+            'city',
+        );
+        assert.equal((await formValues()).city, 'Typing while waiting');
+        assert.equal(await evaluate('window.__resultsFocusCount'), focusCount);
+    } finally {
+        await call('Network.emulateNetworkConditions', {
+            offline: false,
+            latency: 0,
+            downloadThroughput: -1,
+            uploadThroughput: -1,
+        });
+    }
+    await setField('city', 'PRIVATE-SEARCH-QUERY');
+    const beforeEmpty = await evaluate('window.__searchAnnouncements.length');
+    await evaluate('document.querySelector("form").requestSubmit()');
+    await waitFor(
+        'document.activeElement.id==="results-heading" && document.querySelector("#search-status").textContent==="No spaces found. Try different filters."',
+    );
+    assert.equal(
+        await evaluate('window.__searchAnnouncements.length'),
+        beforeEmpty + 1,
+    );
+    assert.equal(
+        await evaluate(
+            'document.querySelector("#search-status").textContent.includes("PRIVATE")',
+        ),
+        false,
+    );
+    await screenshot('search-empty-keyboard-focus');
+    await evaluate('document.querySelector("form").requestSubmit()');
+    await waitFor(`window.__searchAnnouncements.length===${beforeEmpty + 2}`);
+    assert.equal(
+        await evaluate('document.querySelectorAll("[role=status]").length'),
+        1,
+    );
+    await evaluate(
+        '[...document.querySelectorAll("a")].find(e=>e.textContent==="Clear filters").click()',
+    );
+    await waitFor(
+        'location.search==="" && document.activeElement.id==="results-heading" && document.querySelector("#search-status").textContent==="12 spaces on this page."',
+    );
+    observations.push({
+        searchFeedback: await evaluate('window.__searchAnnouncements'),
+        focusCount: await evaluate('window.__resultsFocusCount'),
+        typingPreserved: true,
+        historyQuiet: true,
+    });
+    await load('/');
+    await call('Emulation.setTouchEmulationEnabled', {
+        enabled: true,
+        maxTouchPoints: 1,
+    });
+    const tap = await evaluate(
+        `(() => { const button=document.querySelector('.home-search button');button.scrollIntoView({block:'center'});const r=button.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}; })()`,
+    );
+    await call('Input.dispatchTouchEvent', {
+        type: 'touchStart',
+        touchPoints: [{ ...tap, id: 0 }],
+    });
+    await call('Input.dispatchTouchEvent', {
+        type: 'touchEnd',
+        touchPoints: [],
+    });
+    await waitFor(
+        'document.activeElement.id==="results-heading" && document.querySelector("#search-status").textContent==="12 spaces on this page."',
+    );
+    await call('Emulation.setTouchEmulationEnabled', { enabled: false });
+    await evaluate(
+        `window.__replacementAnnouncements=[];new MutationObserver(()=>{const text=document.querySelector('#search-status').textContent;if(text)window.__replacementAnnouncements.push(text)}).observe(document.querySelector('#search-status'),{childList:true,subtree:true,characterData:true});`,
+    );
+    await call('Network.emulateNetworkConditions', {
+        offline: false,
+        latency: 350,
+        downloadThroughput: -1,
+        uploadThroughput: -1,
+    });
+    try {
+        await setField('city', 'Cancelled empty search');
+        await evaluate('document.querySelector("form").requestSubmit()');
+        await waitFor(
+            'document.querySelector(".search-actions button").disabled',
+        );
+        await evaluate(
+            '[...document.querySelectorAll("a")].find(e=>e.textContent==="Clear filters").click()',
+        );
+        await waitFor(
+            'location.search==="" && document.activeElement.id==="results-heading" && document.querySelector("#search-status").textContent==="12 spaces on this page."',
+        );
+        assert.deepEqual(await evaluate('window.__replacementAnnouncements'), [
+            '12 spaces on this page.',
+        ]);
+        assert.equal((await formValues()).city, '');
+    } finally {
+        await call('Network.emulateNetworkConditions', {
+            offline: false,
+            latency: 0,
+            downloadThroughput: -1,
+            uploadThroughput: -1,
+        });
+    }
+    observations.push({ touchSearch: true, cancelledSearchSilent: true });
+    await call('Emulation.setEmulatedMedia', { features: [] });
+});

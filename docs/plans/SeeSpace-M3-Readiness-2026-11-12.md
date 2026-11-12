@@ -1,5 +1,9 @@
 # M3 readiness and ownership handoff
 
+## Search feedback implemented; assistive-technology acceptance pending · 12 November 2026
+
+The earlier BODY-focus/no-live-status observation now has a tested frontend correction: explicit completed discovery visits focus results and publish one concise polite status, while history and late typing are respected. [Current behavior/evidence](SeeSpace-M3-Search-Accessibility-2026-11-12.md) records seven browser regressions, 58 public tests/1,110 assertions, types/build and scoped check results, including the pre-existing full-format limitation. Native keyboard and emulated touch/cancellation passed; no actual screen-reader certification. No policy decision was required; existing identity/history/asset/retention/media gates remain scoped, and full M3 acceptance is still pending. Cloud remains idle; no new handoff/writer or publication started.
+
 ## Recovery evidence advanced; acceptance remains bounded · 12 November 2026
 
 Local-only follow-up adds a reproducible SQLite snapshot/recovery test in rollback-journal and WAL modes using entirely disposable synthetic files. **2 new / 79 assertions; 266 full / 2,200; Pint/diff checks passed.** [Recovery and accessibility checkpoint](SeeSpace-M3-Recovery-Accessibility-2026-11-12.md) supersedes older statements that no restore drill has run: a synthetic local snapshot drill now passes, while DR004 operational recovery, reconciliation of later withdrawals/authority, host/media loss, retention and objectives remain open. SQLite stays default; no normal DB/configuration changes.

@@ -1,5 +1,9 @@
 # SeeSpace progress and decisions
 
+## Search focus/status correction · 12 November 2026
+
+Aminu authorized the bounded fix from the recovery/a11y checkpoint. Added persistent public-layout feedback tied to explicit foreground search/link visit IDs, focusable results heading and concise safe status; history/initial/background navigation stays quiet. Late results-form edits retain their draft/focus. Native keyboard timing was reproduced, fixed and covered; touch, interrupted visits, repeated/empty searches and Back/Forward passed. [Evidence report](SeeSpace-M3-Search-Accessibility-2026-11-12.md): **7 browser regressions; 58 public tests / 1,110 assertions; scoped format, all frontend lint, types/build passed**. Actual site empty search/reset/Back checked. Repository-wide format still reports two pre-existing report files; no full PHP or screen-reader rerun claimed. No backend/database/policy/settings changes or publication; cloud idle, M3 acceptance pending.
+
 ## Disposable recovery and accessibility evidence · 12 November 2026
 
 Aminu authorized the next bounded M3 acceptance slice with cloud idle. Added `SQLiteRecoveryTest.php`: rollback-journal/WAL snapshots into separate backup/restored files; exact fixture rows, approved/public versus pending/withdrawn visibility, owner/invitation/revoked mandate, integrity/FKs, unchanged source/backup, and explicit post-backup withdrawal absence. **2 new tests / 79 assertions and 266 full / 2,200 passed**, followed required Pint and diff checks. No live DB/configuration/provider/retention changes. [Current report](SeeSpace-M3-Recovery-Accessibility-2026-11-12.md) includes commands and the need to reconcile later state before any operational recovery.

@@ -1,7 +1,16 @@
 <script setup lang="ts">
 import { Form, Head, Link } from '@inertiajs/vue3';
-import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue';
+import {
+    computed,
+    inject,
+    onMounted,
+    onUnmounted,
+    reactive,
+    ref,
+    watch,
+} from 'vue';
 import ListingCard from '@/components/marketplace/ListingCard.vue';
+import { preserveSearchDraftKey } from '@/composables/useMarketplaceSearchFeedback';
 import { index } from '@/routes/marketplace';
 import type { MarketplaceMetadata, PublicListing } from '@/types/marketplace';
 const props = defineProps<{
@@ -27,6 +36,7 @@ function editableFilters(filters: Record<string, string>) {
     };
 }
 const search = reactive(editableFilters(props.filters));
+const preserveSearchDraft = inject(preserveSearchDraftKey, () => false);
 const priceComparison = computed(
     () =>
         search.min_price !== '' ||
@@ -35,7 +45,10 @@ const priceComparison = computed(
 );
 watch(
     () => props.filters,
-    (filters) => Object.assign(search, editableFilters(filters)),
+    (filters) => {
+        if (!preserveSearchDraft())
+            Object.assign(search, editableFilters(filters));
+    },
 );
 const searchPanel = ref<HTMLElement | null>(null);
 const condensed = ref(false);
@@ -168,6 +181,7 @@ function areaUrl(city: string, area: string) {
             <Form
                 v-bind="index.form()"
                 class="marketplace-search-form"
+                :options="{ preserveState: true }"
                 #default="{ processing }"
             >
                 <div class="search-fields">
@@ -327,7 +341,7 @@ function areaUrl(city: string, area: string) {
         </section>
         <div class="results-toolbar" :class="{ 'is-condensed': condensed }">
             <div>
-                <h2>
+                <h2 id="results-heading" tabindex="-1">
                     {{ listings.length ? 'Spaces to consider' : 'Your search' }}
                 </h2>
                 <p>{{ searchSummary }}</p>

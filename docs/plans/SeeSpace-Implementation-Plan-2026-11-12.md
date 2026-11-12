@@ -1,12 +1,26 @@
 # SeeSpace implementation plan
 
-Version 1.11 • 12 November 2026 • Planning baseline, orchestration map and selected-direction prototype tracking for Aminu
+Version 1.12 • 12 November 2026 • Planning baseline, orchestration map and selected-direction prototype tracking for Aminu
 
 ## Direction and how to use this plan
 
 Build SeeSpace entirely in Codex, including visual design, frontend and application logic. Work in the existing `/Users/amisha/www/seeSpace` scaffold, not a replacement starter kit. First approve a visual direction; then complete and approve a working UI prototype; only then implement marketplace business logic. Use the companion `SeeSpace-Codex-Prompts-2026-11-12.md` one milestone at a time. This document does not start implementation or authorize deployment.
 
 The first product is a Nigeria-first public property marketplace. Anyone can browse houses and land for rent or sale without signing in. Publishers maintain inventory, moderators control publication, and seekers send nonbinding enquiries. Property management follows separately. Keep the property asset distinct from its public advertisement so later private records do not contaminate public responses.
+
+## Local site schema repair · 12 November 2026
+
+Aminu reported `{"message":"Unable to load listings."}` on the actual Herd site, `https://seespace.test/`. The 18:32–18:33 local log entries identified SQLite `no such table: listing_revisions`; `bootstrap/app.php` deliberately hides internal errors behind that public response. The integrated source was ahead of the normal local database: seven scaffold migrations had run and only `2026_11_12_124017_create_marketplace_foundation_tables` was pending. HTTPS uses Herd PHP 8.6; no stale frontend build or empty-inventory defect caused this 500.
+
+A consistent private SQLite backup and separate rehearsal copy were created under `/tmp/seespace-local-schema-repair-20261112/` (not included in source/Library packages). The existing migration was inspected and rehearsed before applying that single additive migration to `database/database.sqlite`, after explaining the schema-write lock risk. It created five empty marketplace tables/relationships; no seed, reset, destructive rollback, automatic team closure or account operation occurred. All pre-existing application-table counts and row digests were unchanged immediately after migration, integrity checks passed and foreign-key violations were zero. The normal database now records migration batch 2; all five marketplace tables have zero rows.
+
+The actual Chrome tab was reloaded and visually inspected: Open Courtyard and the honest empty state render; Buy navigation changes the purpose, and Clear filters resets it. No fake inventory was inserted. Nonblocking local setup observations remain unresolved under the no-settings-change boundary: `APP_URL` is still `http://localhost:8000` (also returned by Boost), so the observed canonical URL uses that origin; Vite reports a websocket/HMR port mismatch. Neither caused the missing-table error. Do not claim a clean browser console or correct local canonical origin. An unrelated editor-generated PHPUnit loader error also appears in the local log.
+
+The first focused test run exposed a separate isolation defect: a running Vite hot file made Inertia attempt its local SSR endpoint and the privacy test correctly rejected that stray HTTP request (46/47 passed). `tests/TestCase.php` now disables Vite assets and Inertia SSR only within feature tests. Production configuration and dev services are untouched. `ApprovedPricingTest.php` adds guest/signed-in empty migrated inventory checks for home/results HTML and Inertia responses, null pagination, absent private auth props and no external requests.
+
+Current validation: **49 focused tests / 393 assertions; 239 full tests / 1,221 assertions passed** on isolated SQLite with Vite still running. Required Pint passed. Configured PHPStan paths and `tests/TestCase.php` passed in serial mode; direct analysis of the Pest closure file is unsupported by the present configuration (27 undefined TestCall-method errors, including existing tests), so no full test-file static-analysis pass is claimed. The parallel PHPStan attempt hit sandbox socket restrictions; serial checks succeeded with the existing optional PHP8.6 turbo-extension warning. Boost documentation search failed DNS, so installed Laravel 13.42.0 and Inertia 3.7.0 implementations were inspected. No frontend source changed; build/types, mobile/browser regression suite and concurrency probes were not rerun. Actual-site empty-state navigation was checked separately as described above.
+
+The refreshed private handoff includes only source/test/docs changes and sanitized evidence; local databases/backups/session records stay on the Mac. Cloud remains idle and local shared-file writes pause after packaging. The bounded M3 acceptance slice and all pending product policies remain unchanged. No public push, PR, merge, deployment, credential or settings change.
 
 ## Database decision · 12 November 2026
 

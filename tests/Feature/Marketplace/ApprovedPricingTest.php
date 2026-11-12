@@ -5,12 +5,36 @@ use App\Models\Listing;
 use App\Models\ListingRevision;
 use App\Models\PropertyAsset;
 use App\Models\Publisher;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
+use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
     $this->withHeader('X-Inertia-Version', (new HandleInertiaRequests)->version(Request::create('/')));
 });
+
+test('empty migrated inventory renders public discovery without external services', function (bool $signedIn) {
+    if ($signedIn) {
+        $this->actingAs(User::factory()->create());
+    }
+    Http::preventStrayRequests();
+
+    foreach ([route('home'), route('marketplace.index')] as $url) {
+        $this->get($url)->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->component('marketplace/Index')
+            ->has('listings', 0)
+            ->where('pagination.next', null)
+            ->where('pagination.previous', null)
+            ->missing('auth'));
+        $this->get($url, ['X-Inertia' => 'true'])->assertOk()
+            ->assertJsonCount(0, 'props.listings')
+            ->assertJsonMissingPath('props.auth');
+    }
+
+    $this->assertDatabaseCount('listings', 0);
+    Http::assertNothingSent();
+})->with(['guest' => false, 'signed in' => true]);
 
 function approvedPriceInput(array $overrides = []): array
 {

@@ -1,5 +1,11 @@
 # M3 readiness and ownership handoff
 
+## Local repair supplement to the frozen source · 12 November 2026
+
+Before starting the bounded slice below, use the refreshed manifest head that includes the local empty-inventory regression and feature-test Vite/SSR isolation. The former handoff `b184909e160d29d79041d8309ce2d4d7c7f71d79` is superseded by this supplement's frozen package. The actual Mac site failed because its existing marketplace migration had not been applied; the inspected additive migration was backed up/rehearsed and then applied without seeding or changing existing rows. This local database operation is not part of the source bundle and is not permission to migrate any other non-disposable database. Inspect migration status after source integration and make required local schema steps explicit; do not hide a schema failure as an empty inventory or blindly run migrations on unknown data.
+
+Current source validation: 49 focused/393 assertions and 239 full/1,221 assertions; Pint, configured PHPStan and TestCase serial analysis passed. Actual Herd empty-state/filter/reset behavior was visually verified. The plan/progress record the initial stray-SSR test failure, static-analysis limitations, unchanged APP_URL/HMR issues and unrun checks. No application behavior, credentials or settings were changed; production public allowlists remain intact. Local database backups are private and excluded from this handoff. Cloud has not started; the M3 acceptance scope and single-writer boundaries below still apply.
+
 ## Current bounded M3 acceptance handoff · 12 November 2026
 
 **Status:** source preparation complete; cloud execution not started by this pass. This section supersedes the historical handoffs below. Aminu requested continued work and safe local synchronization after PR merges. The independently reviewed application at `80926dbbfcd68db0b761a51da5d7b22fb84cc225` is already integrated on `feat/m3-approved-pricing-local`, with local tracking commit `03d13138b1c6fe67429c0c29e5a8c57ff4f4ad04`. The next frozen commit adds only guidance/tracking, including the previously uncommitted SQLite decision. Use the private manifest's exact head/tree, not an older cloud checkout or saved `main`.

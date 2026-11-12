@@ -2,6 +2,8 @@
 
 Updated 12 November 2026: Aminu accepted the six-refinement A / Open Courtyard M2 prototype (“i love it, please proceed”) at `24395a5af8f299ad23866f6ac29d1cd6b06aa64b`; M3 readiness is next, subject to its decision gates. This context summarizes the existing plan and BRS; unresolved product policies remain open.
 
+Four scoped M3 decisions were approved on 12 November 2026: houses/land with one active rent or sale purpose **per listing** (asset-level uniqueness remains open); approved individual publishers with explicit revocable mandates and no implicit team powers; city/area-only public location with no precise address/coordinates/direct contact; last approved version public during edit review with immediate withdrawal/suspension. See the implementation-plan ledger for source, remaining decisions and cloud ownership.
+
 ## Register
 
 product

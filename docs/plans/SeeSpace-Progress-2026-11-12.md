@@ -1,6 +1,23 @@
 # SeeSpace progress and decisions
 
-12 November 2026 · Coordinator handoff · **Current gate: M3 schema, authority and public-data decisions; M2 accepted**
+12 November 2026 · Coordinator handoff · **Current gate: four scoped M3 approvals recorded; private handoff to existing cloud owner; remaining decisions isolated**
+
+## Current M3 approvals and ownership freeze · 12 November 2026
+
+Source: Aminu’s explicit reply **“proceed”** to the four decisions presented to him, relayed by coordinator thread `01a1a77a-6f67-7714-98c1-610ab2606021` on **12 November 2026**. Approval is limited to the wording below; earlier recommendations are not blanket approvals.
+
+| Decision     | Approved wording / scope                                                                          | Still open                                                                                                                                                                                                   |
+| ------------ | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| D02          | Houses/land with **one active rent or sale purpose per listing**                                  | Asset-level uniqueness and simultaneous rent/sale listings on the same asset are **not decided**. Do not add a one-active-listing-per-asset constraint or assert dual-purpose permission from this approval. |
+| D04          | **Approved individual publishers and explicit revocable agent mandates; no implicit team powers** | Real operator appointment, approval/evidence procedures and agency/organization expansion remain outside this decision.                                                                                      |
+| D07          | **Public city/area only, with no precise address, coordinates or direct contact**                 | Public publisher display identity, enquiry reply/consent/recipient/retention rules remain open. Do not substitute private account identity or contacts.                                                      |
+| D05 revision | **Approved · 12 Nov 2026**                                                                        | Last approved version remains public during edit review; immediate withdrawal/suspension. Historical unavailable detail remains open                                                                         |
+
+Proceed with reversible foundation slices covered by those approvals: distinct asset/listing structure with explicit single listing purpose, approved-individual publisher/mandate boundaries, city/area-only public exclusions, and approved-revision publication eligibility. Keep unresolved asset-level uniqueness isolated from schema constraints/tests. Configurable currency/rental-period fields can be designed, but permitted values are not approved. Omit unapproved public publisher identity and do not finalize unavailable historical-detail behavior. Account-deletion lifecycle remains an open, unwaived scaffold finding. These gaps block their affected acceptance cases, not all M3 work.
+
+Existing cloud task **SeeSpace M3 baseline and contracts** (`6af5a6ed-0d70-8191-b0d0-b7ebc45e5010`) is the sole M3 application/schema/backend-test writer. Local ownership is this documentation/source handoff only, followed by a pause on shared-file writes until cloud returns. No new worker is started. Shared routes, middleware, types and UI are not edited concurrently. Cloud must verify/import the frozen handoff commit; it must not infer that the saved `main` ref or its earlier candidate already includes this approval ledger. No push, PR, merge or deployment is authorized.
+
+Starting local branch/head: `fix/team-last-owner-local-review` at `140f5af97c654c54f765d9c9852f474be0212567`. The new frozen commit contains documentation only on top of the independently integrated owner fix. The private bundle includes the accepted M2 source, fix and ledger; its manifest supplies the exact final head/hash. The existing M3 Library handoff item is replaced, not duplicated. Application tests from the preceding fix review are historical for this docs-only pass; no backend work or new writer is started here.
 
 ## Accepted M2 checkpoint
 
@@ -10,7 +27,7 @@ The earlier publication denial below was subsequently resolved by Aminu's explic
 
 The portable M1 HTML was later saved successfully via Library's single-file path: `SeeSpace-Phase-1-Visual-Directions-2026-11-12.html`, Library ID `libfile_fde3_f-b956f61a7fec819196d9c8e17363834f_df41132c386c8191b1a0cecc1c16ef11`, version 0. The earlier prepared-upload failure below is historical, not a current delivery blocker.
 
-M2 was accepted on 12 November 2026 with “i love it, please proceed”, at implementation `24395a5af8f299ad23866f6ac29d1cd6b06aa64b`. Public, publisher and operations views use shared in-memory fixtures; route access is limited to local/testing environments. F01–F07 passed in isolated Chrome at 360/768/1440. Frontend formatting/lint, Vue types, build, Pint, focused serial PHPStan and 41 Pest tests (126 assertions) passed. [M2 walkthrough and precise evidence/limits](../design/open-courtyard-prototype/README.md) records the tested surfaces and unrun checks. D01–D12 remain open except their existing explicitly confirmed parts. D05's hide-during-review behavior is a labelled simulation assumption.
+M2 was accepted on 12 November 2026 with “i love it, please proceed”, at implementation `24395a5af8f299ad23866f6ac29d1cd6b06aa64b`. Public, publisher and operations views use shared in-memory fixtures; route access is limited to local/testing environments. F01–F07 passed in isolated Chrome at 360/768/1440. Frontend formatting/lint, Vue types, build, Pint, focused serial PHPStan and 41 Pest tests (126 assertions) passed. [M2 walkthrough and precise evidence/limits](../design/open-courtyard-prototype/README.md) records the tested surfaces and unrun checks. D01–D12 remain open except their existing explicitly confirmed parts. D05's hide-during-review behavior was the historical simulation assumption; the later explicit approval above supersedes it for implementation.
 
 ### Six-point M2 revision · 12 November 2026
 
@@ -40,7 +57,7 @@ Herd PHP 8.6.0RC5; installed Laravel 13.42.0. `pest tests/Feature/Teams/TeamMemb
 
 Verified exact candidate PHP bytes after formatting, and no candidate changes to `resources/`, routes, configuration or database files. The accepted visual prototype remains unchanged. Documentation formatting, links and Git whitespace checks apply to this ledger update. Local evidence: `/tmp/seespace-owner-review/` (`local-focused.log`, `local-full.log`, `local-phpstan.log`, supported materialization and original cloud evidence). The cloud author's frontend/static/build results remain author evidence; frontend build/type/browser checks were **not rerun locally** for these PHP-only changes. No deployment, CI or public publication occurred. M3 product/policy choices remain pending; this is a narrow scaffold prerequisite, not marketplace implementation or M3 acceptance.
 
-## M3 readiness checkpoint · 12 November 2026
+## Historical M3 readiness checkpoint before scoped approvals · 12 November 2026
 
 [Readiness and ownership handoff](SeeSpace-M3-Readiness-2026-11-12.md) records the actual next milestone, ready/blocked slices, draft authority matrix, candidate public-field/exclusion contract, requirement/test map, exact decision dependencies and local/cloud boundaries. No M3 application implementation has started. The local coordinator owns docs and subsequent visual integration; one cloud lead will own approved backend/test slices after source verification. No overlapping writer was found or started.
 
@@ -78,7 +95,7 @@ Owned paths: `docs/PRODUCT.md`, original BRS DOCX, `docs/design/phase-1/`, this 
 | V02          | Proposed                               | Palette, fonts, spacing, image ratios, component states and responsive rules in design README; no design system approved                                            |
 | V03          | Design-study assumption                | Generated house/land scenes, fictional prices, real-city labels and “Demo publisher”. These do not replace SS101–SS106 in the source brief or approve launch cities |
 | D01–D12      | Open except explicitly confirmed parts | Preserve the existing plan's decision ledger; this aesthetic review settles none of its commercial, privacy, authority, lifecycle or service policies               |
-| D05 revision | Open                                   | Hide edited listing versus keep last approved immutable revision remains unresolved                                                                                 |
+| D05 revision | **Approved · 12 Nov 2026**             | Last approved version remains public during edit review; immediate withdrawal/suspension. Historical unavailable detail remains open                                |
 | S03          | Explicit boundary                      | No verification claims, checkout, booking, public private contacts, P2/P3 navigation or real integrations                                                           |
 
 ## Historical M1 checks actually run

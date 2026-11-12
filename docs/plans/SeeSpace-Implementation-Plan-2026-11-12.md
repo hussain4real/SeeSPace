@@ -1,6 +1,6 @@
 # SeeSpace implementation plan
 
-Version 1.5 • 12 November 2026 • Planning baseline, orchestration map and selected-direction prototype tracking for Aminu
+Version 1.6 • 12 November 2026 • Planning baseline, orchestration map and selected-direction prototype tracking for Aminu
 
 ## Direction and how to use this plan
 
@@ -14,6 +14,21 @@ Aminu selected **A / Open Courtyard on 12 November 2026** and authorized the nex
 
 On 12 November Aminu requested all six discovery refinements: emerald/sage and house/land gradients, responsive cards/quick actions, photo peek, coordinated illustrative map/list, a condensing sticky search, and editorial fictional neighbourhood discovery. They are implemented and locally checked at 360/768/1440 in the accepted M2 prototype. M3 readiness may proceed; consequential product/policy decisions are not thereby settled. Publishing remains out of scope.
 
+### Four scoped M3 approvals · 12 November 2026
+
+Source: Aminu’s explicit reply **“proceed”** to the four decisions presented to him, relayed by coordinator thread `01a1a77a-6f67-7714-98c1-610ab2606021` on **12 November 2026**. Approval is limited to the wording below; earlier recommendations are not blanket approvals.
+
+| Decision     | Approved wording / scope                                                                          | Still open                                                                                                                                                                                                   |
+| ------------ | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| D02          | Houses/land with **one active rent or sale purpose per listing**                                  | Asset-level uniqueness and simultaneous rent/sale listings on the same asset are **not decided**. Do not add a one-active-listing-per-asset constraint or assert dual-purpose permission from this approval. |
+| D04          | **Approved individual publishers and explicit revocable agent mandates; no implicit team powers** | Real operator appointment, approval/evidence procedures and agency/organization expansion remain outside this decision.                                                                                      |
+| D07          | **Public city/area only, with no precise address, coordinates or direct contact**                 | Public publisher display identity, enquiry reply/consent/recipient/retention rules remain open. Do not substitute private account identity or contacts.                                                      |
+| D05 revision | **Last approved version stays public during edit review, with immediate withdrawal/suspension**   | Exact material-field classification, moderation SLA and unavailable historical-detail/price display remain open. This supersedes the prototype’s hide-during-review assumption for implementation.           |
+
+Proceed with reversible foundation slices covered by those approvals: distinct asset/listing structure with explicit single listing purpose, approved-individual publisher/mandate boundaries, city/area-only public exclusions, and approved-revision publication eligibility. Keep unresolved asset-level uniqueness isolated from schema constraints/tests. Configurable currency/rental-period fields can be designed, but permitted values are not approved. Omit unapproved public publisher identity and do not finalize unavailable historical-detail behavior. Account-deletion lifecycle remains an open, unwaived scaffold finding. These gaps block their affected acceptance cases, not all M3 work.
+
+Existing cloud task **SeeSpace M3 baseline and contracts** (`6af5a6ed-0d70-8191-b0d0-b7ebc45e5010`) is the sole M3 application/schema/backend-test writer. Local ownership is this documentation/source handoff only, followed by a pause on shared-file writes until cloud returns. No new worker is started. Shared routes, middleware, types and UI are not edited concurrently. Cloud must verify/import the frozen handoff commit; it must not infer that the saved `main` ref or its earlier candidate already includes this approval ledger. No push, PR, merge or deployment is authorized.
+
 - [M3 readiness, proposed contracts, blockers and cloud ownership](SeeSpace-M3-Readiness-2026-11-12.md)
 - [M2 prototype, walkthrough and validation evidence](../design/open-courtyard-prototype/README.md)
 - [Visual review and design notes](../design/phase-1/README.md) · [Local review page](../design/phase-1/review.html)
@@ -23,14 +38,14 @@ On 12 November Aminu requested all six discovery refinements: emerald/sage and h
 - Current runtime check: `herd php --version` reports PHP **8.6.0RC5**. Use Herd's project-aware commands, not the older global CLI observation below. Installed direct packages include Laravel **13.42.0**, Inertia Laravel **3.7.0**, Fortify **1.42.0** and Wayfinder **0.1.23**. No runtime or dependencies changed.
 - The current Codex catalog contains the SeeSpace project and this active design session. Cloud setup was reported validated in the assignment; this task did not rerun cloud setup or historical tests. Older catalog/setup paragraphs below describe their earlier inspection checkpoint.
 
-| Milestone | Current status               | Evidence / gate                                                                                                                          |
-| --------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| M0        | In progress                  | Source/runtime/scaffold inspection done; full authority matrix and public-prop contracts remain future baseline work                     |
-| M1        | Selected on 12 November 2026 | Aminu chose A / Open Courtyard                                                                                                           |
-| M2        | Accepted · 12 November 2026  | Six refinements and prototype accepted by Aminu; implementation `24395a5`                                                                |
-| M3        | Readiness in progress        | Acceptance recorded; draft contracts and source handoff prepared; schema/authority/privacy decisions still block affected implementation |
-| M4–M6     | Not started                  | Retain existing milestone dependencies and gates                                                                                         |
-| M7        | Not started                  | Separate later authorization                                                                                                             |
+| Milestone | Current status               | Evidence / gate                                                                                                      |
+| --------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| M0        | In progress                  | Source/runtime/scaffold inspection done; full authority matrix and public-prop contracts remain future baseline work |
+| M1        | Selected on 12 November 2026 | Aminu chose A / Open Courtyard                                                                                       |
+| M2        | Accepted · 12 November 2026  | Six refinements and prototype accepted by Aminu; implementation `24395a5`                                            |
+| M3        | Scoped cloud handoff         | Four decisions approved as recorded above; remaining choices isolated; local shared-file writes pause after handoff  |
+| M4–M6     | Not started                  | Retain existing milestone dependencies and gates                                                                     |
+| M7        | Not started                  | Separate later authorization                                                                                         |
 
 The unchanged source BRS and design brief retain historical Claude workflow wording. Codex-only work in this existing scaffold takes precedence; proposed business rules and open decisions remain proposed/open. Phase 1 visual exploration must not be counted as BRS P1 marketplace completion.
 
@@ -166,20 +181,20 @@ P3 FR023: maps, favorites, saved searches, viewing scheduling, verification, col
 
 ## Decision ledger: recommendations are not approvals
 
-| Decision     | Proposed approach / unresolved detail                                                                                                                                                               | Must resolve before       |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
-| D01          | Nigeria confirmed; cities, operator, language and legal disclosures open                                                                                                                            | Real content/launch       |
-| D02          | Houses and land confirmed; apartments/commercial/units and dual rent/sale asset rule open                                                                                                           | Schema freeze             |
-| D03          | Explicit configurable currency/period/fees; NGN monthly is demo only                                                                                                                                | Production validation     |
-| D04          | Approved landlord/agent with revocable scoped mandate; team mapping open                                                                                                                            | Publisher policies        |
-| D05          | Review first publication/material edits; define material fields, operators and SLAs                                                                                                                 | Lifecycle implementation  |
-| D05 revision | Earlier brief hides listing during material review. Alternative: keep last approved immutable revision live unless withdrawn/suspended. Recommend evaluating latter; do not silently override brief | Revision schema and tests |
-| D06          | No property-verification badge in P1                                                                                                                                                                | Public copy               |
-| D07          | Private enquiry, approximate area; decide exact public precision and reply channel                                                                                                                  | Public DTO/enquiries      |
-| D08–D09      | No checkout/collection/contracts; commercial policy remains open                                                                                                                                    | Any financial feature     |
-| D10          | Retention, erasure, support ownership and reporter/enquiry access                                                                                                                                   | Production data           |
-| D11          | Photo limits 20/10MB and NFR targets proposed; staffing/budget/provider choices open                                                                                                                | Upload rules/launch       |
-| D12          | Private management, units, ledger and occupancy rules                                                                                                                                               | P2                        |
+| Decision     | Proposed approach / unresolved detail                                                                                                                                                  | Must resolve before                                                                 |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| D01          | Nigeria confirmed; cities, operator, language and legal disclosures open                                                                                                               | Real content/launch                                                                 |
+| D02          | **Approved 12 Nov:** houses/land, one active rent or sale purpose **per listing**. Asset-level uniqueness / simultaneous rent and sale listings on one asset remain open               | Asset-level constraints and affected tests                                          |
+| D03          | Explicit configurable currency/period/fees; NGN monthly is demo only                                                                                                                   | Production validation                                                               |
+| D04          | **Approved 12 Nov:** individual publishers, explicit revocable agent mandates, no implicit team powers. Approval operations/real operator appointment and agency expansion remain open | Implement approved authority boundary; defer remaining operational choices          |
+| D05          | Review first publication/material edits; define material fields, operators and SLAs                                                                                                    | Lifecycle implementation                                                            |
+| D05 revision | **Approved 12 Nov:** last approved version stays public during edit review; immediate withdrawal/suspension. Supersedes the earlier prototype assumption                               | Implement approved revision eligibility; historical unavailable detail remains open |
+| D06          | No property-verification badge in P1                                                                                                                                                   | Public copy                                                                         |
+| D07          | **Approved 12 Nov:** city/area only; no precise address, coordinates or direct contact. Public publisher identity and enquiry/reply/retention rules remain open                        | Public identity disclosure and M5 enquiry policy                                    |
+| D08–D09      | No checkout/collection/contracts; commercial policy remains open                                                                                                                       | Any financial feature                                                               |
+| D10          | Retention, erasure, support ownership and reporter/enquiry access                                                                                                                      | Production data                                                                     |
+| D11          | Photo limits 20/10MB and NFR targets proposed; staffing/budget/provider choices open                                                                                                   | Upload rules/launch                                                                 |
+| D12          | Private management, units, ledger and occupancy rules                                                                                                                                  | P2                                                                                  |
 
 Also resolve pending-submission withdrawal, retention of unavailable prices, staff MFA policy and notification/rate limits. Record owner, decision, date and affected requirement/test. Continue independent design work while blocking only affected implementation.
 

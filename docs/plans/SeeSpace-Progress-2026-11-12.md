@@ -1,8 +1,8 @@
 # SeeSpace progress and decisions
 
-12 November 2026 · Coordinator handoff · **Current gate: Aminu accepts the M2 prototype and F01–F07**
+12 November 2026 · Coordinator handoff · **Current gate: M3 schema, authority and public-data decisions; M2 accepted**
 
-## Current M2 checkpoint
+## Accepted M2 checkpoint
 
 Aminu selected **A / Open Courtyard on 12 November 2026** and authorized the next frontend-only stage. The local branch is `feat/open-courtyard-prototype`, based on `0109882c7895ad9e46f6e10bad6e9a0aa7168f71`. No overlapping writer was found; one explicitly scoped Impeccable asset producer generated three fictional property photos without editing code or docs. Untracked image originals are preserved.
 
@@ -10,7 +10,7 @@ The earlier publication denial below was subsequently resolved by Aminu's explic
 
 The portable M1 HTML was later saved successfully via Library's single-file path: `SeeSpace-Phase-1-Visual-Directions-2026-11-12.html`, Library ID `libfile_fde3_f-b956f61a7fec819196d9c8e17363834f_df41132c386c8191b1a0cecc1c16ef11`, version 0. The earlier prepared-upload failure below is historical, not a current delivery blocker.
 
-M2 is a local acceptance candidate. Public, publisher and operations views use shared in-memory fixtures; route access is limited to local/testing environments. F01–F07 passed in isolated Chrome at 360/768/1440. Frontend formatting/lint, Vue types, build, Pint, focused serial PHPStan and 41 Pest tests (126 assertions) passed. [M2 walkthrough and precise evidence/limits](../design/open-courtyard-prototype/README.md) records the tested surfaces and unrun checks. D01–D12 remain open except their existing explicitly confirmed parts. D05's hide-during-review behavior is a labelled simulation assumption.
+M2 was accepted on 12 November 2026 with “i love it, please proceed”, at implementation `24395a5af8f299ad23866f6ac29d1cd6b06aa64b`. Public, publisher and operations views use shared in-memory fixtures; route access is limited to local/testing environments. F01–F07 passed in isolated Chrome at 360/768/1440. Frontend formatting/lint, Vue types, build, Pint, focused serial PHPStan and 41 Pest tests (126 assertions) passed. [M2 walkthrough and precise evidence/limits](../design/open-courtyard-prototype/README.md) records the tested surfaces and unrun checks. D01–D12 remain open except their existing explicitly confirmed parts. D05's hide-during-review behavior is a labelled simulation assumption.
 
 ### Six-point M2 revision · 12 November 2026
 
@@ -18,7 +18,13 @@ Aminu requested “try them all the 6 points let's see”. Implemented all six i
 
 All six interactions passed isolated Chrome checks at 360/768/1440; native emulated-touch swipe preserved vertical scrolling. Map selection across pagination, keyboard focus, repeated show/hide, filters across cancel/Back/reload, quick enquiries, reduced motion, missing-transition-API fallback and 200% CSS zoom were checked. Fifteen rapid submit events and ten purpose changes passed. F01–F07 reran at all three widths with no page/console errors. Frontend check/types/build passed. PHP checks were not rerun; the earlier 41-test result above is historical. Precise limitations and evidence are in the M2 guide.
 
-The review revises the existing portable item `SeeSpace-Open-Courtyard-M2-Review-2026-11-12.html`, Library ID `libfile_fde3_f-9229935858e48191895d221292651467_df41132c386c8191b1a0cecc1c16ef11`. Saved successfully as **version 1**, 24,664,525 bytes; local identity metadata applied. All 36 embedded captures decoded offline, and the review passed 360/1440 px layout checks with no page errors. The artifact includes updated evidence and the original BRS. Local interactive preview: `http://127.0.0.1:8047/design-prototype`. No publication, merge or deployment; M2 acceptance remains pending.
+The review revises the existing portable item `SeeSpace-Open-Courtyard-M2-Review-2026-11-12.html`, Library ID `libfile_fde3_f-9229935858e48191895d221292651467_df41132c386c8191b1a0cecc1c16ef11`. Saved successfully as **version 1**, 24,664,525 bytes; local identity metadata applied. All 36 embedded captures decoded offline, and the review passed 360/1440 px layout checks with no page errors. The artifact includes updated evidence and the original BRS. Local interactive preview: `http://127.0.0.1:8047/design-prototype`. No publication, merge or deployment; M2 acceptance is complete; product/policy gates remain open.
+
+## M3 readiness checkpoint · 12 November 2026
+
+[Readiness and ownership handoff](SeeSpace-M3-Readiness-2026-11-12.md) records the actual next milestone, ready/blocked slices, draft authority matrix, candidate public-field/exclusion contract, requirement/test map, exact decision dependencies and local/cloud boundaries. No M3 application implementation has started. The local coordinator owns docs and subsequent visual integration; one cloud lead will own approved backend/test slices after source verification. No overlapping writer was found or started.
+
+The runnable SeeSPace environment is saved against `main`; historical cloud readiness covered dev `e45770f3371ff4ae72222a690e3ce527922ee29b`, not accepted local M2. A private source bundle is prepared for handoff without public publication. Cloud import/execution must be verified separately. D02/D03/D04/D05/D07 block their affected schema/authority/pricing/public-data work; other ledger gates remain unchanged. Only documentation and source packaging changed in this pass. No application checks or historical cloud tests were rerun.
 
 ## Historical M1 scope and ownership
 
@@ -37,9 +43,10 @@ Owned paths: `docs/PRODUCT.md`, original BRS DOCX, `docs/design/phase-1/`, this 
 | M1-DIRECTIONS | BO001, FR001–FR004, BR002–BR005, NFR001–NFR002 | Four generated boards cover desktop/mobile home, rental results and rental detail for two directions; same sample house/land inventory; rationale, proposed tokens and interaction notes | Review candidate ready / Aminu              |
 | M1-QA         | Direction artifacts only                       | All four boards visually reviewed; corrected mixed-inventory Rent state in A; literal fixture/purpose/price checks; review HTML inspected in Chrome                                      | Complete within static scope / Codex        |
 | M1-SELECTION  | M1 acceptance gate                             | Aminu selected A / Open Courtyard on 12 November 2026                                                                                                                                    | **Complete / Aminu**                        |
-| M2            | Selected M1 + approval                         | Local Vue/Inertia fixture prototype and responsive F01–F07 validation complete; human acceptance pending                                                                                 | Acceptance pending / Aminu                  |
-| M2-REVISION   | Six requested discovery refinements            | All six implemented locally with responsive interaction checks; see updated M2 evidence guide                                                                                            | Review pending / Aminu                      |
-| M3–M7         | Existing milestone gates                       | No business logic or later management work performed                                                                                                                                     | Not started by this task                    |
+| M2            | Selected M1 + approval                         | Six-refinement prototype accepted on 12 November 2026 at `24395a5`                                                                                                                       | **Accepted / Aminu**                        |
+| M2-REVISION   | Six requested discovery refinements            | All six implemented locally with responsive interaction checks; see updated M2 evidence guide                                                                                            | Accepted / Aminu · 12 Nov 2026              |
+| M3            | Existing milestone gates                       | Readiness/contracts/ownership recorded; affected implementation blocked by explicit decisions                                                                                            | Readiness / coordinator                     |
+| M4–M7         | Existing milestone gates                       | No later implementation performed                                                                                                                                                        | Not started                                 |
 
 ## Decisions, recommendations and open questions
 
@@ -87,4 +94,4 @@ Checked accessible user-message history after the denial; no materially new push
 
 ## Next permitted action
 
-Present the validated local M2 candidate and F01–F07 to Aminu for acceptance or requested revisions. Preserve the existing plan's later product/policy gates. Do not publish the broader implementation, merge, deploy or begin M3 under the M1 publication authorization.
+Verify the private accepted-source handoff for a bounded cloud baseline/contract review, resolve only decisions blocking the chosen M3 slice, then implement that slice under one owner. Preserve accepted visual design and all later gates. Do not publish the broader implementation, merge or deploy under the M1 publication authorization.

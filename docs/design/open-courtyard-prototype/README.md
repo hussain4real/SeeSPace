@@ -1,6 +1,6 @@
 # Open Courtyard · M2 prototype review
 
-12 November 2026 · **Ready for Aminu's prototype/flow acceptance; not approved for M3 or publication.**
+12 November 2026 · **Accepted by Aminu on 12 November 2026: “i love it, please proceed”. M3 readiness may proceed; policy and publication gates remain.**
 
 Aminu chose A / Open Courtyard on 12 November. This working frontend translates that direction into spacious warm-white pages, deep-jade actions, large natural-light photography and restrained typography. Instrument Sans is the scaffold's real typeface; raster lettering was not treated as a font specification. The mobile heading and labelled search fields are now separate, and mobile navigation has a visible Menu label.
 
@@ -42,7 +42,7 @@ The six canonical SS101–SS106 records follow the source brief's Demo City inve
 
 ## Six-point local design iteration · 12 November 2026
 
-Aminu requested “try them all the 6 points let's see”. This is a local M2 revision for review, not design acceptance or permission to publish. No PHP, auth/team/settings code, database, dependencies, external services or generated source images changed.
+Aminu requested “try them all the 6 points let's see”. Aminu subsequently accepted this six-point M2 revision on 12 November 2026. Acceptance does not authorize publication or settle product policies. No PHP, auth/team/settings code, database, dependencies, external services or generated source images changed.
 
 | Requested change                    | Implemented behavior and review evidence                                                                                                                                                                                                                                                                                                                                                             |
 | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -65,7 +65,7 @@ New reusable components are `SearchPanel`, `PhotoPeek`, `DiscoveryMap` and `Neig
 - Actual desktop/tablet/mobile home, results, map selection, sticky toolbar, photo peek and neighbourhood captures were reviewed. The portable artifact contains current captures and evidence; offline validation is recorded with the delivery.
 - Current evidence/scripts: `/tmp/seespace-m2-iteration/` (`six-point-results.json`, `flow-results.json`, `repeated-results.json`, browser scripts and captures). Initial M2 evidence remains separately under `/tmp/seespace-m2-review/`.
 
-The PHP test suite, Pint and PHPStan were **not rerun for this frontend-only iteration**; their earlier results are below. Still unrun: screen-reader/axe audit, Safari/Firefox, physical touch devices, native browser-toolbar zoom, performance/load testing and CI for this local revision. Large original PNG assets remain a prototype limitation; production responsive image optimisation is still pending. The visual direction and interactions await Aminu's M2 acceptance. D01–D12 remain open.
+The PHP test suite, Pint and PHPStan were **not rerun for this frontend-only iteration**; their earlier results are below. Still unrun: screen-reader/axe audit, Safari/Firefox, physical touch devices, native browser-toolbar zoom, performance/load testing and CI for this local revision. Large original PNG assets remain a prototype limitation; production responsive image optimisation is still pending. The visual direction and interactions are accepted as M2. D01–D12 remain open.
 
 Implementation references: [MDN native view transitions](https://developer.mozilla.org/en-US/docs/Web/API/Document/startViewTransition) and [MDN touch-action](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/touch-action).
 
@@ -100,4 +100,4 @@ Modern Web Guidance applied: **dialog**, “name every dialog with `aria-labelle
 
 The selected visual direction does not approve D01–D12. In particular, the prototype follows the earlier brief's **hide edited listing during material review** assumption; the alternative last-approved immutable public revision remains undecided (D05). NGN/monthly pricing, Demo City, publisher approval/delegation details, privacy/reply channel/retention, legal copy, limits and SLAs remain subject to the existing decision ledger. Draft privacy/terms pages are explicitly unfinished legal content.
 
-M2 is an acceptance candidate. Aminu should accept or revise the flows and composition before M3. Publishing this broader implementation is a separate decision. No merge, deployment or marketplace backend work has been performed.
+M2 is accepted at implementation `24395a5af8f299ad23866f6ac29d1cd6b06aa64b`. See the M3 readiness handoff for the next scope and blocking decisions. Publishing this broader implementation is a separate decision. No merge, deployment or marketplace backend work has been performed.

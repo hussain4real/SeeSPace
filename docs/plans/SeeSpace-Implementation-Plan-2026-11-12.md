@@ -1,6 +1,6 @@
 # SeeSpace implementation plan
 
-Version 1.4 • 12 November 2026 • Planning baseline, orchestration map and selected-direction prototype tracking for Aminu
+Version 1.5 • 12 November 2026 • Planning baseline, orchestration map and selected-direction prototype tracking for Aminu
 
 ## Direction and how to use this plan
 
@@ -8,12 +8,13 @@ Build SeeSpace entirely in Codex, including visual design, frontend and applicat
 
 The first product is a Nigeria-first public property marketplace. Anyone can browse houses and land for rent or sale without signing in. Publishers maintain inventory, moderators control publication, and seekers send nonbinding enquiries. Property management follows separately. Keep the property asset distinct from its public advertisement so later private records do not contaminate public responses.
 
-### Current checkpoint: Open Courtyard selected; M2 local acceptance candidate
+### Current checkpoint: M2 accepted; M3 readiness and decision gates
 
-Aminu selected **A / Open Courtyard on 12 November 2026** and authorized the next frontend-only prototype stage. Its spacious, photography-led identity is the selected visual direction. This selection does not settle D01–D12. M2 is implemented and locally validated on `feat/open-courtyard-prototype`, based on `0109882c7895ad9e46f6e10bad6e9a0aa7168f71`. Public draft PR #1 remains the separately authorized M1 documentation/design delivery. No broader M2 publication, merge or deployment is authorized. **The next gate is Aminu's acceptance of the responsive prototype and F01–F07 before M3.**
+Aminu selected **A / Open Courtyard on 12 November 2026** and authorized the next frontend-only prototype stage. Its spacious, photography-led identity is the selected visual direction. This selection does not settle D01–D12. M2 is implemented and locally validated on `feat/open-courtyard-prototype`, based on `0109882c7895ad9e46f6e10bad6e9a0aa7168f71`. Public draft PR #1 remains the separately authorized M1 documentation/design delivery. No broader M2 publication, merge or deployment is authorized. **Aminu accepted the six-refinement M2 prototype on 12 November 2026: “i love it, please proceed”. Accepted implementation: `24395a5af8f299ad23866f6ac29d1cd6b06aa64b`. The next milestone is M3; its schema, authority and privacy gates remain in force.**
 
-On 12 November Aminu requested all six discovery refinements: emerald/sage and house/land gradients, responsive cards/quick actions, photo peek, coordinated illustrative map/list, a condensing sticky search, and editorial fictional neighbourhood discovery. They are implemented and locally checked at 360/768/1440 in the existing M2 candidate. No later milestone or product/policy decision is thereby approved. Publishing remains out of scope.
+On 12 November Aminu requested all six discovery refinements: emerald/sage and house/land gradients, responsive cards/quick actions, photo peek, coordinated illustrative map/list, a condensing sticky search, and editorial fictional neighbourhood discovery. They are implemented and locally checked at 360/768/1440 in the accepted M2 prototype. M3 readiness may proceed; consequential product/policy decisions are not thereby settled. Publishing remains out of scope.
 
+- [M3 readiness, proposed contracts, blockers and cloud ownership](SeeSpace-M3-Readiness-2026-11-12.md)
 - [M2 prototype, walkthrough and validation evidence](../design/open-courtyard-prototype/README.md)
 - [Visual review and design notes](../design/phase-1/README.md) · [Local review page](../design/phase-1/review.html)
 - [Original BRS v1.1 DOCX](../SeeSpace_Business_Requirements_Specification_v1_1.docx), preserved unchanged with provenance and public-repository review recorded in the design notes.
@@ -22,13 +23,14 @@ On 12 November Aminu requested all six discovery refinements: emerald/sage and h
 - Current runtime check: `herd php --version` reports PHP **8.6.0RC5**. Use Herd's project-aware commands, not the older global CLI observation below. Installed direct packages include Laravel **13.42.0**, Inertia Laravel **3.7.0**, Fortify **1.42.0** and Wayfinder **0.1.23**. No runtime or dependencies changed.
 - The current Codex catalog contains the SeeSpace project and this active design session. Cloud setup was reported validated in the assignment; this task did not rerun cloud setup or historical tests. Older catalog/setup paragraphs below describe their earlier inspection checkpoint.
 
-| Milestone | Current status               | Evidence / gate                                                                                                      |
-| --------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| M0        | In progress                  | Source/runtime/scaffold inspection done; full authority matrix and public-prop contracts remain future baseline work |
-| M1        | Selected on 12 November 2026 | Aminu chose A / Open Courtyard                                                                                       |
-| M2        | Local acceptance candidate   | Responsive Vue/Inertia fixture prototype; F01–F07 checked at 360/768/1440; Aminu's acceptance pending                |
-| M3–M6     | Not started by this task     | Require their existing design, policy, security and acceptance gates                                                 |
-| M7        | Not started                  | Separate later authorization                                                                                         |
+| Milestone | Current status               | Evidence / gate                                                                                                                          |
+| --------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| M0        | In progress                  | Source/runtime/scaffold inspection done; full authority matrix and public-prop contracts remain future baseline work                     |
+| M1        | Selected on 12 November 2026 | Aminu chose A / Open Courtyard                                                                                                           |
+| M2        | Accepted · 12 November 2026  | Six refinements and prototype accepted by Aminu; implementation `24395a5`                                                                |
+| M3        | Readiness in progress        | Acceptance recorded; draft contracts and source handoff prepared; schema/authority/privacy decisions still block affected implementation |
+| M4–M6     | Not started                  | Retain existing milestone dependencies and gates                                                                                         |
+| M7        | Not started                  | Separate later authorization                                                                                                             |
 
 The unchanged source BRS and design brief retain historical Claude workflow wording. Codex-only work in this existing scaffold takes precedence; proposed business rules and open decisions remain proposed/open. Phase 1 visual exploration must not be counted as BRS P1 marketplace completion.
 

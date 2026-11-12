@@ -1,6 +1,6 @@
 # SeeSpace product context
 
-Updated 12 November 2026: Aminu selected A / Open Courtyard and authorized M2's local frontend-only prototype. This context summarizes the existing plan and BRS; unresolved product policies remain open.
+Updated 12 November 2026: Aminu accepted the six-refinement A / Open Courtyard M2 prototype (“i love it, please proceed”) at `24395a5af8f299ad23866f6ac29d1cd6b06aa64b`; M3 readiness is next, subject to its decision gates. This context summarizes the existing plan and BRS; unresolved product policies remain open.
 
 ## Register
 
@@ -32,7 +32,7 @@ Avoid finance-dashboard chrome on public pages, invented popularity counts, test
 
 ## Accessibility and inclusion
 
-The source brief proposes WCAG 2.2 AA, keyboard access, visible focus, labelled fields, reduced motion, 44 px controls and 360/768/1440 px layouts. Static probes cannot prove these behaviors. Full prototype validation belongs to M2 after direction selection.
+The source brief proposes WCAG 2.2 AA, keyboard access, visible focus, labelled fields, reduced motion, 44 px controls and 360/768/1440 px layouts. Static probes cannot prove these behaviors. M2 responsive/browser evidence is recorded in the prototype review guide; acceptance does not constitute a full accessibility audit.
 
 ## Sources
 

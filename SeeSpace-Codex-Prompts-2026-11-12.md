@@ -35,6 +35,8 @@ Use Impeccable critique/audit/polish and available browser tooling. Verify 360/7
 
 ## Prompt 3: Secure foundation and public discovery
 
+Current checkpoint, 12 November 2026: Aminu accepted M2 at `24395a5af8f299ad23866f6ac29d1cd6b06aa64b`. Read `docs/plans/SeeSpace-M3-Readiness-2026-11-12.md` for the draft contracts, unresolved choices and source/ownership boundaries. Acceptance permits M3 readiness; it does not approve the prototype's policy assumptions. Cloud must verify the supplied snapshot rather than start from its saved `main` ref.
+
 Proceed only after M2 approval and the runtime, schema and authority decisions required for this slice are resolved. Implement M3 only: explicit asset/listing separation, purpose/currency/rent-period validation, safe publication scope, controlled categories, fixed-precision money, server authorization and a minimal allowlisted public representation. Follow Laravel/project/testing skills and installed version docs; use existing architecture.
 Wire the approved public frontend to persisted fixtures in an isolated development/test database. Implement FR001–FR006 including anonymous filters, deterministic paging/sort, correct detail, safe protected/unavailable routes and eligible metadata/sitemap. Do not infer currency or geography policy from demo values. Test public HTML, JSON, Inertia shared props, error output and media for distinctive private fixture values. Test guests, unrelated publishers and revoked mandates; preserve existing auth/team regressions. Do not add P2 records or legacy imports.
 Report AT001/AT003 coverage and remaining P0 gaps. Do not claim foundation complete while media/lifecycle controls await M4. Stop before publisher workflows beyond the minimum authorized foundation.

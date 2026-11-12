@@ -1,12 +1,18 @@
 # SeeSpace implementation plan
 
-Version 1.14 • 12 November 2026 • Planning baseline, orchestration map and selected-direction prototype tracking for Aminu
+Version 1.15 • 12 November 2026 • Planning baseline, orchestration map and selected-direction prototype tracking for Aminu
 
 ## Direction and how to use this plan
 
 Build SeeSpace entirely in Codex, including visual design, frontend and application logic. Work in the existing `/Users/amisha/www/seeSpace` scaffold, not a replacement starter kit. First approve a visual direction; then complete and approve a working UI prototype; only then implement marketplace business logic. Use the companion `SeeSpace-Codex-Prompts-2026-11-12.md` one milestone at a time. This document does not start implementation or authorize deployment.
 
 The first product is a Nigeria-first public property marketplace. Anyone can browse houses and land for rent or sale without signing in. Publishers maintain inventory, moderators control publication, and seekers send nonbinding enquiries. Property management follows separately. Keep the property asset distinct from its public advertisement so later private records do not contaminate public responses.
+
+## Disposable recovery and accessibility checkpoint · 12 November 2026
+
+Continued independently from `e75a1ef73085e1b75a4ccc387c838a658a7fe192` with cloud idle. [Recovery/a11y evidence and repeatable commands](SeeSpace-M3-Recovery-Accessibility-2026-11-12.md) record a new two-case SQLite recovery regression (rollback journal and WAL), exact restored records, approved-snapshot/public privacy, ownership/invitation/revoked-mandate invariants, integrity/FKs, unchanged later source and snapshot-age limits. **2 tests / 79 assertions; full 266 / 2,200; Pint and diff checks passed.** All database files are newly allocated synthetic test files; normal data and settings are untouched.
+
+Actual homepage/results keyboard and 320px reflow spot checks passed their selected observations. Search navigation leaves focus on BODY without a live status region; screen-reader verification is a follow-up, not a claimed conformance failure. No full accessibility audit. DR004 recovery evidence is now partial rather than wholly unrun: operational restore/reconciliation, media, interruption/host-loss, retention/provider/schedule and recovery objectives remain open. Snapshot recovery can restore stale withdrawals/authority, so it is not permission to reopen real data. SQLite remains development/test default; no policy decision, M3 acceptance or publication occurred.
 
 ## Independently reviewed M3 evidence integrated · 12 November 2026
 

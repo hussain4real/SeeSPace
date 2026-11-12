@@ -1,5 +1,11 @@
 # M3 readiness and ownership handoff
 
+## Recovery evidence advanced; acceptance remains bounded · 12 November 2026
+
+Local-only follow-up adds a reproducible SQLite snapshot/recovery test in rollback-journal and WAL modes using entirely disposable synthetic files. **2 new / 79 assertions; 266 full / 2,200; Pint/diff checks passed.** [Recovery and accessibility checkpoint](SeeSpace-M3-Recovery-Accessibility-2026-11-12.md) supersedes older statements that no restore drill has run: a synthetic local snapshot drill now passes, while DR004 operational recovery, reconciliation of later withdrawals/authority, host/media loss, retention and objectives remain open. SQLite stays default; no normal DB/configuration changes.
+
+A limited actual-home/results keyboard and 320px audit found usable skip/radio/form/filter controls and no horizontal overflow. BODY focus/no live results region warrants screen-reader verification; no conformance conclusion or UI change was made. Further independent evidence can cover announcements, history after withdrawal and disposable restore failures. Identity/history/asset-level/retention decisions block only their respective final contracts, as mapped in the report. Cloud tasks remain idle; no new backend writer, M4 work or publication was started.
+
 ## Bounded evidence slice completed locally · 12 November 2026
 
 The cloud slice below returned candidate `01ee79f052bf39672b96563feff7dd3c2082995d`, based on homepage `3f4da1762e78acfdb148ed70d357fd9d9c33cf40`. Independent local review found no blocker and integrated only its five test/report files by fast-forward cherry-pick. [Independent review](SeeSpace-M3-Acceptance-Independent-Review-2026-11-12.md) records 24 new tests/892 assertions, 264 full/2,121, six browser regressions (12 matrix journeys), and passed frontend/types/build/Pint/configured PHPStan checks. Prior statements below that this slice has not run or lacks house-sale/land-rent coverage are historical.

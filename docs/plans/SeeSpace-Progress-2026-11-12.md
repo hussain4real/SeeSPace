@@ -1,5 +1,11 @@
 # SeeSpace progress and decisions
 
+## Disposable recovery and accessibility evidence · 12 November 2026
+
+Aminu authorized the next bounded M3 acceptance slice with cloud idle. Added `SQLiteRecoveryTest.php`: rollback-journal/WAL snapshots into separate backup/restored files; exact fixture rows, approved/public versus pending/withdrawn visibility, owner/invitation/revoked mandate, integrity/FKs, unchanged source/backup, and explicit post-backup withdrawal absence. **2 new tests / 79 assertions and 266 full / 2,200 passed**, followed required Pint and diff checks. No live DB/configuration/provider/retention changes. [Current report](SeeSpace-M3-Recovery-Accessibility-2026-11-12.md) includes commands and the need to reconcile later state before any operational recovery.
+
+Actual-site non-mutating keyboard/320px spot check: skip link, radio arrows, labelled controls, search, expandable filters, focus outlines and no overflow observed. Search navigation focus/status needs screen-reader follow-up; full WCAG, contrast/zoom, physical touch and other flows are untested this pass. Prior frontend/build/browser/concurrency checks were not rerun or relabelled as new evidence. Full M3, media, operational recovery and pending policy gates remain open; no new decision is required for further disposable acceptance checks. Original branches/assets preserved; no publication or cloud writer.
+
 ## M3 evidence review and local integration · 12 November 2026
 
 Independently reviewed exact `01ee79f052bf39672b96563feff7dd3c2082995d` from `3f4da1762e78acfdb148ed70d357fd9d9c33cf40`; private candidate version 4 ZIP/hash and all 23 manifest entries, ancestry, scope and patch reconstruction verified. No blocking finding in the five-file tests/report delta. Integrated its two commits by fast-forward cherry-pick onto `feat/m3-approved-pricing-local`; no merge commit or publication. [Independent report](SeeSpace-M3-Acceptance-Independent-Review-2026-11-12.md) records substantive inspection, exact provenance and limitations.

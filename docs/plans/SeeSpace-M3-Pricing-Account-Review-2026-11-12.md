@@ -4,6 +4,49 @@
 
 The approved NGN pricing defaults and the shared-team sole-owner account-deletion guard are implemented in an isolated cloud checkout. This is a bounded candidate, not M3 acceptance, a complete retention policy, full AT003 or production concurrency proof. No real account or production database was used.
 
+## R3 correction checkpoint — current author evidence
+
+Independent review returned `1fde324d1a792846c7dee46250779b6d250563cc` for **R3 High/P1**: a departed admin's pending invitation could survive personal-only owner deletion and subsequently create a member in an ownerless team. The complete independent report, Library `libfile_fde3_f-bd8314de4c788191a36cd92db918267d_df41132c386c8191b1a0cecc1c16ef11` version 2, was read before correction. Its SQLite/MySQL reproduction and five successful MySQL race probes are independent evidence on the prior candidate, not reruns by this author.
+
+Correction application commit: `76a45c6bce19b175379b10bffe152c4507a001d4`, directly above the rejected candidate. The final private manifest identifies the documentation-inclusive head. Frozen integration prerequisite remains `56362c9936d37e8deb958c11409f63252118af8b`. The prior candidate was not integrated. This section supersedes the current-result claims below; the original pricing/account implementation report is retained as history.
+
+### Narrow implementation
+
+Only `app/Http/Controllers/Teams/TeamInvitationController.php` changes application behavior; `tests/Feature/Teams/TeamInvitationTest.php` adds eleven regression cases.
+
+- Invitation creation now locks the issuing user, then the team, verifies a surviving owner with a locking read and reauthorizes the existing `inviteMember` policy before creating the invitation. Notification dispatch remains after successful transaction completion. A rejected create sends nothing and inserts nothing.
+- Acceptance keeps its existing accepting-user → team → invitation lock order and repeats accepted/expiry/email validation. While holding the team lock, it requires a surviving owner and the issuer's **current** `inviteMember` permission. A removed/demoted issuer's pending invitation is no longer sufficient authority. Rejection leaves membership, current team, invitation acceptance timestamp and authentication unchanged.
+- The owner check is a locking first-row query ordered by membership ID. It runs under the same team lock as account deletion, member changes, leaving and closure. No second user lock is acquired after the team lock: issuer lookup and policy evaluation do not invert the user-before-team protocol. Current issuer membership authority is stabilized by the team lock used by its mutation paths.
+- There is **no** automatic team closure, invitation cleanup, ownership transfer or retained-record deletion. Personal-only account deletion remains exactly as before, including the existing FK cascade for invitations issued by the deleted user. Surviving invitations from former admins may remain stored but fail current eligibility. This is an acceptance/issuance check, not a permanent revocation or retention policy. Restoring authority/ownership later remains a separate authorized operation.
+- Existing invitation role validation is unchanged (`CreateTeamInvitationRequest` accepts the existing `TeamRole` enum); this correction neither adds nor removes role grants. The earlier note about absent transfer concerns a dedicated ownership-transfer UI/workflow, not a claim that the backend invitation request accepts only member roles. Existing owner/admin permissions and valid admin invitations remain tested.
+
+### Ordering and limits
+
+If a legitimate member acceptance obtains the team lock first, that membership commits before owner deletion can check the team; deletion then rejects because the personal team is shared and has only one owner. If personal-only deletion commits first, a surviving foreign-issued invitation encounters zero owners and is rejected. An owner's own invitation may instead have been removed by the pre-existing FK cascade, yielding 404. Rechecking after request validation also closes the stale-request gap. No old invitation is permitted to recover an ownerless team implicitly, even if it contains an owner role.
+
+The exact departed-admin sequence was reproduced locally before the fix: its safety regression failed because acceptance returned 302 instead of 422. The same regression passes after correction and asserts zero memberships, retained nonclosed personal team, unaccepted retained invitation, unchanged invitee current team and authentication, and no notification. Other tests cover removed/demoted issuers with an owner still present, valid current admins, both sequential acceptance/deletion orders, ownerless legacy normal/personal teams, and authority/ownership changes after validation.
+
+These are SQLite endpoint and sequential boundary tests. **No new simultaneous MySQL/PostgreSQL schedules were run here.** This cloud executor has no installed MySQL/PostgreSQL runtime; the reviewer used a separate local MySQL installation. The prior independent five probes are useful rationale but do not verify this correction's invitation schedules. Independent re-review should repeat R3 on MySQL and coordinate accept/delete, issuer demotion/removal versus acceptance, and closure/issuance before claiming production-engine assurance. Direct SQL/internal writers still require the documented lock protocol; existing orphaned data is not repaired by this patch.
+
+### Checks actually rerun for R3
+
+| Check                                                                                                       | Current author result                                                                                                                                              |
+| ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Exact R3 regression before correction                                                                       | Failed as expected: acceptance 302, expected 422; preserved in `evidence/r3/reproduction-before.log`                                                               |
+| `pest tests/Feature/Teams tests/Feature/Settings/ProfileUpdateTest.php tests/Feature/Marketplace --compact` | **192 passed / 942 assertions**; this selection differs from the prior reviewer/author focused selections                                                          |
+| `pest --compact`                                                                                            | **237 passed / 1,145 assertions**                                                                                                                                  |
+| Pint                                                                                                        | Full and final dirty formatting passed                                                                                                                             |
+| PHPStan, 512 MiB                                                                                            | Zero errors after correcting nullable relationship typing and replacing unnecessary collection materialization with a locking first-row query                      |
+| `npm run check`, `npm run types:check`, `NODE_USE_ENV_PROXY=1 npm run build`                                | Passed                                                                                                                                                             |
+| Existing populated browser suite                                                                            | **4 passed**: R1 filter/navigation, R2 metadata/recovery, integrated UI interactions and approved NGN pricing                                                      |
+| Scope/integrity                                                                                             | No schema, dependency, pricing, DTO, accepted UI/prototype, account-deletion or other team-controller changes in R3; full/correction patches and manifest included |
+
+Pest used SQLite memory databases and fake providers; browser checks reused the explicitly disposable NGN fixture database with a fresh isolated Chromium profile. No real accounts, production database, user browser session or real notifications were involved. Browser screenshots remain local. The current suite is green; the initial PHPStan issues were fixed without changing the static-analysis configuration. The earlier application's five MySQL probes and authenticated mobile browser checks remain independent historical evidence, not current author claims.
+
+**Gate:** R3 is corrected in this author candidate and awaits independent verification; no integration recommendation is assumed. Broader personal-team/publisher retention, dedicated transfer/recovery, audit/media/moderation, public identity, unavailable history, asset-level marketing, complete accessibility/load and full M3 acceptance remain open. No push, PR, merge, deployment, production data or credentials/settings changes occurred.
+
+## Historical pricing/account candidate report
+
 ## Exact source and authorization
 
 - Frozen integrated base: `56362c9936d37e8deb958c11409f63252118af8b`, tree `6cd18060e84fd65f1e4929e455d9c05361645461`.

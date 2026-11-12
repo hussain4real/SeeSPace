@@ -8,6 +8,12 @@ Build SeeSpace entirely in Codex, including visual design, frontend and applicat
 
 The first product is a Nigeria-first public property marketplace. Anyone can browse houses and land for rent or sale without signing in. Publishers maintain inventory, moderators control publication, and seekers send nonbinding enquiries. Property management follows separately. Keep the property asset distinct from its public advertisement so later private records do not contaminate public responses.
 
+## R3 invitation ownership correction · 12 November 2026
+
+Independent review rejected `1fde324d1a792846c7dee46250779b6d250563cc` for a surviving former-admin invitation that could repopulate an ownerless personal team. Application correction `76a45c6bce19b175379b10bffe152c4507a001d4` now requires surviving ownership and current issuer permission under the team lock for acceptance; creation also locks and reauthorizes. No automatic cleanup/closure or retention/transfer policy was added. Personal-only deletion and all prior pricing/UI behavior are preserved.
+
+Current reruns: **192 focused / 942 assertions; 237 full / 1,145 assertions; four populated browser regressions**, Pint/PHPStan/frontend/types/build passed. Exact R3 safety test failed before the fix and passes afterward. No cloud MySQL race rerun; prior independent MySQL results belong to the rejected candidate. [Current correction report and residual gaps](SeeSpace-M3-Pricing-Account-Review-2026-11-12.md). Final private manifest identifies the documentation-inclusive head. **Await independent re-review before integration; M3 and broader lifecycle gates remain open.** Earlier checkpoints below are historical.
+
 ## Pricing and account-deletion implementation candidate · 12 November 2026
 
 The sole cloud writer implemented the approved NGN-only sale-total/month/year rules and an atomic shared-team sole-owner account-deletion guard from frozen integrated base `56362c9936d37e8deb958c11409f63252118af8b`. Application commits: `fb13b250fb536e4d13be3698e1d0483a0404f25e` and `7a8e94be861fda5e3255c43cc459f74dd8f9efa3`; final private manifest records the documentation-inclusive head. [Current report, lock protocol, evidence and limits](SeeSpace-M3-Pricing-Account-Review-2026-11-12.md).

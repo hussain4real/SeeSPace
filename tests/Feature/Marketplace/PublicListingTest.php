@@ -163,3 +163,21 @@ test('home discovery and public error responses expose no private shared state',
     $this->get('/marketplace-error-test')->assertInternalServerError()->assertExactJson(['message' => 'Unable to load listings.'])->assertDontSee('PRIVATE-EXCEPTION-SENTINEL');
     $this->get(route('marketplace.index', ['purpose' => 'invalid']), ['X-Inertia' => 'true'])->assertUnprocessable()->assertJsonPath('component', 'marketplace/InvalidFilters')->assertJsonMissingPath('props.auth');
 });
+
+test('initial marketplace HTML marks fallback metadata for Inertia adoption', function () {
+    $listing = publicFixture();
+
+    foreach ([route('marketplace.index'), route('marketplace.show', $listing->public_id)] as $url) {
+        $response = $this->get($url)->assertOk();
+        foreach (['description', 'canonical', 'og:title', 'og:description', 'og:url'] as $key) {
+            $response->assertSee('data-inertia="'.$key.'"', false);
+        }
+    }
+    $this->get(route('marketplace.show', 'unknown'))->assertNotFound()->assertSee('<meta data-inertia="robots" name="robots" content="noindex">', false);
+});
+
+test('otherwise valid cursors reject nonboolean directions with 422', function (mixed $direction) {
+    $cursor = base64_encode(json_encode(['published_at' => '2026-11-12 12:00:00', 'public_id' => '00000000-0000-4000-8000-000000000001', '_pointsToNextItems' => $direction]));
+
+    $this->getJson(route('marketplace.index', ['cursor' => $cursor]))->assertUnprocessable()->assertJsonPath('errors.cursor.0', 'Invalid pagination cursor.');
+})->with(['array' => [[]], 'null' => [null], 'string' => ['true'], 'zero' => [0], 'one' => [1], 'float' => [1.5]]);

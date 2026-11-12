@@ -1,0 +1,291 @@
+import assert from 'node:assert/strict';
+import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import { after, before, test } from 'node:test';
+
+// Uses existing Chromium/CDP and Node built-ins; no browser dependency is installed.
+const origin = process.env.SEESPACE_BROWSER_URL ?? 'http://127.0.0.1:8098';
+const cdp = process.env.SEESPACE_BROWSER_CDP ?? 'http://127.0.0.1:8099';
+for (const url of [origin, cdp]) {
+    assert.ok(
+        ['127.0.0.1', 'localhost', '[::1]'].includes(new URL(url).hostname),
+        'Browser regression targets must be loopback URLs.',
+    );
+}
+const directory = process.env.SEESPACE_BROWSER_DIRECTORY;
+assert.ok(
+    directory?.startsWith('/tmp/seespace-m3-browser-'),
+    'Use a dedicated disposable fixture directory.',
+);
+const fixtures = JSON.parse(
+    await readFile(`${directory}/fixtures.json`, 'utf8'),
+);
+const evidence =
+    process.env.SEESPACE_BROWSER_EVIDENCE ?? `${directory}/evidence`;
+const pending = new Map();
+const observations = [];
+const exceptions = [];
+let socket;
+let sequence = 0;
+function call(method, params = {}) {
+    return new Promise((resolve, reject) => {
+        const id = ++sequence;
+        const timeout = setTimeout(() => {
+            pending.delete(id);
+            reject(new Error(`CDP timeout: ${method}`));
+        }, 10000);
+        pending.set(id, { resolve, reject, timeout });
+        socket.send(JSON.stringify({ id, method, params }));
+    });
+}
+async function evaluate(expression) {
+    const result = await call('Runtime.evaluate', {
+        expression,
+        returnByValue: true,
+        awaitPromise: true,
+    });
+    assert.equal(
+        result.exceptionDetails,
+        undefined,
+        JSON.stringify(result.exceptionDetails),
+    );
+    return result.result.value;
+}
+async function waitFor(expression) {
+    for (let attempt = 0; attempt < 100; attempt++) {
+        if (await evaluate(expression)) return;
+        await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    throw new Error(`Browser condition not reached: ${expression}`);
+}
+async function load(path) {
+    await evaluate('window.__previousTestDocument = true');
+    await call('Page.navigate', { url: origin + path });
+    await waitFor(
+        '!window.__previousTestDocument && document.readyState === "complete" && !!document.querySelector("h1")',
+    );
+}
+async function setField(name, value) {
+    await evaluate(
+        `(() => { const field = document.querySelector('[name="${name}"]'); field.value = ${JSON.stringify(value)}; field.dispatchEvent(new Event(field.tagName === 'SELECT' ? 'change' : 'input', {bubbles:true})); })()`,
+    );
+}
+async function formValues() {
+    return evaluate(
+        `Object.fromEntries(['purpose','category','city','area','currency','rental_period','min_price','max_price','bedrooms','bathrooms','sort'].map(name => [name,document.querySelector('[name="'+name+'"]')?.value ?? '']))`,
+    );
+}
+async function head() {
+    return evaluate(
+        `({canonical:[...document.querySelectorAll('link[rel="canonical"]')].map(e=>e.href),description:[...document.querySelectorAll('meta[name="description"]')].map(e=>e.content),ogTitle:[...document.querySelectorAll('meta[property="og:title"]')].map(e=>e.content),ogDescription:[...document.querySelectorAll('meta[property="og:description"]')].map(e=>e.content),ogUrl:[...document.querySelectorAll('meta[property="og:url"]')].map(e=>e.content),robots:[...document.querySelectorAll('meta[name="robots"]')].map(e=>e.content)})`,
+    );
+}
+async function assertHead(path, title, description) {
+    await waitFor(
+        `document.querySelector('h1') && [...document.querySelectorAll('meta[property="og:title"]')].some(e=>e.content===${JSON.stringify(title)})`,
+    );
+    const actual = await head();
+    observations.push({ path, head: actual });
+    assert.deepEqual(actual, {
+        canonical: [origin + path],
+        description: [description],
+        ogTitle: [title],
+        ogDescription: [description],
+        ogUrl: [origin + path],
+        robots: [],
+    });
+}
+async function screenshot(name) {
+    const result = await call('Page.captureScreenshot', { format: 'png' });
+    await writeFile(
+        `${evidence}/${name}.png`,
+        Buffer.from(result.data, 'base64'),
+    );
+    assert.ok(
+        await evaluate('document.documentElement.scrollWidth <= innerWidth'),
+        'No horizontal overflow',
+    );
+}
+before(async () => {
+    await mkdir(evidence, { recursive: true });
+    const pages = await (await fetch(`${cdp}/json`)).json();
+    socket = new WebSocket(
+        pages.find((page) => page.type === 'page').webSocketDebuggerUrl,
+    );
+    await new Promise((resolve) =>
+        socket.addEventListener('open', resolve, { once: true }),
+    );
+    socket.addEventListener('message', (event) => {
+        const message = JSON.parse(event.data);
+        if (pending.has(message.id)) {
+            const request = pending.get(message.id);
+            pending.delete(message.id);
+            clearTimeout(request.timeout);
+            if (message.error) request.reject(message.error);
+            else request.resolve(message.result);
+        }
+        if (message.method === 'Runtime.exceptionThrown')
+            exceptions.push(message.params);
+    });
+    await call('Page.enable');
+    await call('Runtime.enable');
+});
+after(async () => {
+    await writeFile(
+        `${evidence}/browser-regressions.json`,
+        JSON.stringify({ observations, exceptions }, null, 2),
+    );
+    socket?.close();
+    assert.deepEqual(exceptions, []);
+});
+
+void test('R1 retains all edited filters through rerenders, submission, pagination, refresh and return', async () => {
+    await call('Emulation.setDeviceMetricsOverride', {
+        width: 1440,
+        height: 1100,
+        deviceScaleFactor: 1,
+        mobile: false,
+    });
+    await load('/listings');
+    await evaluate('document.querySelector("details").open=true');
+    for (const [name, value] of Object.entries({
+        purpose: 'rent',
+        category: 'house',
+        city: 'Test City',
+        area: 'Test Area',
+        currency: 'XTS',
+        rental_period: 'test-period',
+        bedrooms: '2',
+        bathrooms: '1',
+        min_price: '100',
+        max_price: '115',
+        sort: 'price_asc',
+    })) {
+        await setField(name, value);
+    }
+    const expected = {
+        purpose: 'rent',
+        category: 'house',
+        city: 'Test City',
+        area: 'Test Area',
+        currency: 'XTS',
+        rental_period: 'test-period',
+        min_price: '100',
+        max_price: '115',
+        bedrooms: '2',
+        bathrooms: '1',
+        sort: 'price_asc',
+    };
+    const beforeSubmit = await formValues();
+    observations.push({ beforeSubmit });
+    assert.deepEqual(beforeSubmit, expected);
+    assert.equal(
+        await evaluate('document.querySelector("form").checkValidity()'),
+        true,
+    );
+    await evaluate('document.querySelector("form").requestSubmit()');
+    await waitFor(
+        'location.search.includes("sort=price_asc") && document.querySelectorAll(".space-card").length===12',
+    );
+    assert.deepEqual(await formValues(), expected);
+    const first = await evaluate(
+        '[...document.querySelectorAll(".space-card h2")].map(e=>e.textContent)',
+    );
+    assert.deepEqual(
+        first,
+        Array.from({ length: 12 }, (_, i) => `Browser House ${i + 1}`),
+    );
+    await screenshot('filtered-desktop');
+    await evaluate(
+        `document.querySelector('nav[aria-label="Results pages"] a[href*=cursor]').click()`,
+    );
+    await waitFor(
+        'location.search.includes("cursor=") && document.querySelectorAll(".space-card").length===4',
+    );
+    assert.deepEqual(await formValues(), expected);
+    assert.deepEqual(
+        await evaluate(
+            '[...document.querySelectorAll(".space-card h2")].map(e=>e.textContent)',
+        ),
+        [
+            'Browser House 13',
+            'Browser House 14',
+            'Browser House 15',
+            'Browser House 16',
+        ],
+    );
+    const secondUrl = await evaluate('location.pathname+location.search');
+    await load(secondUrl);
+    assert.deepEqual(await formValues(), expected);
+    await evaluate(
+        `document.querySelector('nav[aria-label="Results pages"] a').click()`,
+    );
+    await waitFor('document.querySelectorAll(".space-card").length===12');
+    assert.deepEqual(await formValues(), expected);
+    assert.deepEqual(
+        await evaluate(
+            '[...document.querySelectorAll(".space-card h2")].map(e=>e.textContent)',
+        ),
+        first,
+    );
+    await evaluate(
+        '[...document.querySelectorAll("a")].find(e=>e.textContent==="Clear filters").click()',
+    );
+    await waitFor(
+        'location.search==="" && document.querySelector("[name=purpose]").value===""',
+    );
+    assert.equal((await formValues()).city, '');
+});
+
+void test('R2 keeps exactly one current metadata set across hard loads, missing recovery and history', async () => {
+    const resultsTitle = 'Houses and land for rent or sale';
+    const resultsDescription =
+        'Find your next space. Browse houses and land by city and area.';
+    const detail = `/listings/${fixtures.land}`;
+    await load('/listings');
+    await assertHead('/listings', resultsTitle, resultsDescription);
+    await evaluate(`document.querySelector('a[href="${detail}"]').click()`);
+    await waitFor('document.querySelector("h1")?.textContent==="Browser Land"');
+    await assertHead(
+        detail,
+        'Browser Land',
+        'land for sale in Test Area, Test City.',
+    );
+    await screenshot('detail-desktop');
+    await load('/listings/unknown');
+    await waitFor(
+        'document.querySelector("meta[name=robots]")?.content==="noindex"',
+    );
+    assert.deepEqual((await head()).robots, ['noindex']);
+    await evaluate('document.querySelector("a.primary-button").click()');
+    await assertHead('/listings', resultsTitle, resultsDescription);
+    await evaluate(`document.querySelector('a[href="${detail}"]').click()`);
+    await assertHead(
+        detail,
+        'Browser Land',
+        'land for sale in Test Area, Test City.',
+    );
+    await evaluate('history.back()');
+    await assertHead('/listings', resultsTitle, resultsDescription);
+    await evaluate('history.forward()');
+    await assertHead(
+        detail,
+        'Browser Land',
+        'land for sale in Test Area, Test City.',
+    );
+    await evaluate('history.back()');
+    await assertHead('/listings', resultsTitle, resultsDescription);
+    await call('Emulation.setDeviceMetricsOverride', {
+        width: 360,
+        height: 1000,
+        deviceScaleFactor: 1,
+        mobile: false,
+    });
+    await screenshot('results-mobile');
+    await load(detail);
+    await assertHead(
+        detail,
+        'Browser Land',
+        'land for sale in Test Area, Test City.',
+    );
+    await screenshot('detail-mobile');
+});

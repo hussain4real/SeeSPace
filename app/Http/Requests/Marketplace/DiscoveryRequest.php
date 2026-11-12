@@ -50,7 +50,11 @@ class DiscoveryRequest extends FormRequest
             }
             if (! $validator->errors()->any() && $this->filled('cursor')) {
                 try {
-                    $cursor = Cursor::fromEncoded($this->string('cursor')->toString());
+                    $encoded = $this->string('cursor')->toString();
+                    $parameters = json_decode(base64_decode(strtr($encoded, '-_', '+/')), true);
+                    $cursor = is_array($parameters) && is_bool($parameters['_pointsToNextItems'] ?? null)
+                        ? Cursor::fromEncoded($encoded)
+                        : null;
                 } catch (\TypeError) {
                     $cursor = null;
                 }

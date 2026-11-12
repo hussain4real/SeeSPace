@@ -5,7 +5,7 @@ import { index } from '@/routes/marketplace';
 <template>
     <section class="py-16">
         <Head title="Listing not found"
-            ><meta name="robots" content="noindex"
+            ><meta head-key="robots" name="robots" content="noindex"
         /></Head>
         <h1>Listing not found</h1>
         <p class="muted py-6">This listing is not available to view.</p>

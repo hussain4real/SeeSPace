@@ -38,16 +38,16 @@
 
         @vite(['resources/css/app.css', 'resources/js/app.ts', "resources/js/pages/{$page['component']}.vue"])
         <x-inertia::head>
-            <title>{{ isset($marketplaceNotFound) ? 'Listing not found · SeeSpace' : ($marketplaceMetadata['title'] ?? config('app.name', 'Laravel')) }}</title>
+            <title data-inertia="">{{ isset($marketplaceNotFound) ? 'Listing not found · SeeSpace' : ($marketplaceMetadata['title'] ?? config('app.name', 'Laravel')) }}</title>
             @isset($marketplaceNotFound)
-                <meta name="robots" content="noindex">
+                <meta data-inertia="robots" name="robots" content="noindex">
             @endisset
             @isset($marketplaceMetadata)
-                <meta name="description" content="{{ $marketplaceMetadata['description'] }}">
-                <link rel="canonical" href="{{ $marketplaceMetadata['canonical'] }}">
-                <meta property="og:title" content="{{ $marketplaceMetadata['title'] }}">
-                <meta property="og:description" content="{{ $marketplaceMetadata['description'] }}">
-                <meta property="og:url" content="{{ $marketplaceMetadata['canonical'] }}">
+                <meta data-inertia="description" name="description" content="{{ $marketplaceMetadata['description'] }}">
+                <link data-inertia="canonical" rel="canonical" href="{{ $marketplaceMetadata['canonical'] }}">
+                <meta data-inertia="og:title" property="og:title" content="{{ $marketplaceMetadata['title'] }}">
+                <meta data-inertia="og:description" property="og:description" content="{{ $marketplaceMetadata['description'] }}">
+                <meta data-inertia="og:url" property="og:url" content="{{ $marketplaceMetadata['canonical'] }}">
             @endisset
         </x-inertia::head>
     </head>

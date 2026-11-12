@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Form, Head, Link } from '@inertiajs/vue3';
-import { computed, ref, watch } from 'vue';
+import { computed, reactive, watch } from 'vue';
 import { index } from '@/routes/marketplace';
 import type { MarketplaceMetadata, PublicListing } from '@/types/marketplace';
 const props = defineProps<{
@@ -10,24 +10,31 @@ const props = defineProps<{
     options: { currencies: string[]; rental_periods: string[] };
     metadata: MarketplaceMetadata;
 }>();
-const purpose = ref(props.filters.purpose ?? '');
-const category = ref(props.filters.category ?? '');
-const sort = ref(props.filters.sort ?? 'newest');
-const minimum = ref(props.filters.min_price ?? '');
-const maximum = ref(props.filters.max_price ?? '');
+function editableFilters(filters: Record<string, string>) {
+    return {
+        purpose: filters.purpose ?? '',
+        category: filters.category ?? '',
+        city: filters.city ?? '',
+        area: filters.area ?? '',
+        currency: filters.currency ?? '',
+        rental_period: filters.rental_period ?? '',
+        min_price: filters.min_price ?? '',
+        max_price: filters.max_price ?? '',
+        bedrooms: filters.bedrooms ?? '',
+        bathrooms: filters.bathrooms ?? '',
+        sort: filters.sort ?? 'newest',
+    };
+}
+const search = reactive(editableFilters(props.filters));
 const priceComparison = computed(
     () =>
-        minimum.value !== '' || maximum.value !== '' || sort.value !== 'newest',
+        search.min_price !== '' ||
+        search.max_price !== '' ||
+        search.sort !== 'newest',
 );
 watch(
     () => props.filters,
-    (filters) => {
-        purpose.value = filters.purpose ?? '';
-        category.value = filters.category ?? '';
-        sort.value = filters.sort ?? 'newest';
-        minimum.value = filters.min_price ?? '';
-        maximum.value = filters.max_price ?? '';
-    },
+    (filters) => Object.assign(search, editableFilters(filters)),
 );
 </script>
 <template>
@@ -72,7 +79,7 @@ watch(
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <label
                     >Purpose<select
-                        v-model="purpose"
+                        v-model="search.purpose"
                         name="purpose"
                         :required="priceComparison"
                         class="mt-1 block w-full rounded border p-3"
@@ -84,7 +91,7 @@ watch(
                 >
                 <label
                     >Property<select
-                        v-model="category"
+                        v-model="search.category"
                         name="category"
                         class="mt-1 block w-full rounded border p-3"
                     >
@@ -96,14 +103,14 @@ watch(
                 <label
                     >City<input
                         name="city"
-                        :value="filters.city"
+                        v-model="search.city"
                         maxlength="100"
                         class="mt-1 block w-full rounded border p-3"
                 /></label>
                 <label
                     >Area<input
                         name="area"
-                        :value="filters.area"
+                        v-model="search.area"
                         maxlength="100"
                         class="mt-1 block w-full rounded border p-3"
                 /></label>
@@ -116,7 +123,7 @@ watch(
                     <label
                         >Currency<select
                             name="currency"
-                            :value="filters.currency ?? ''"
+                            v-model="search.currency"
                             :required="priceComparison"
                             class="mt-1 block w-full rounded border p-3"
                         >
@@ -129,10 +136,10 @@ watch(
                             </option>
                         </select></label
                     >
-                    <label v-if="purpose === 'rent'"
+                    <label v-if="search.purpose === 'rent'"
                         >Rental period<select
                             name="rental_period"
-                            :value="filters.rental_period ?? ''"
+                            v-model="search.rental_period"
                             :required="priceComparison"
                             class="mt-1 block w-full rounded border p-3"
                         >
@@ -147,7 +154,7 @@ watch(
                     >
                     <label
                         >Minimum price<input
-                            v-model="minimum"
+                            v-model="search.min_price"
                             name="min_price"
                             inputmode="decimal"
                             pattern="(0|[1-9][0-9]{0,12})(\.[0-9]{1,4})?"
@@ -155,17 +162,17 @@ watch(
                     /></label>
                     <label
                         >Maximum price<input
-                            v-model="maximum"
+                            v-model="search.max_price"
                             name="max_price"
                             inputmode="decimal"
                             pattern="(0|[1-9][0-9]{0,12})(\.[0-9]{1,4})?"
                             class="mt-1 block w-full rounded border p-3"
                     /></label>
-                    <template v-if="category === 'house'">
+                    <template v-if="search.category === 'house'">
                         <label
                             >Minimum bedrooms<input
                                 name="bedrooms"
-                                :value="filters.bedrooms"
+                                v-model="search.bedrooms"
                                 type="number"
                                 min="1"
                                 max="65535"
@@ -174,7 +181,7 @@ watch(
                         <label
                             >Minimum bathrooms<input
                                 name="bathrooms"
-                                :value="filters.bathrooms"
+                                v-model="search.bathrooms"
                                 type="number"
                                 min="1"
                                 max="65535"
@@ -183,7 +190,7 @@ watch(
                     </template>
                     <label
                         >Sort<select
-                            v-model="sort"
+                            v-model="search.sort"
                             name="sort"
                             class="mt-1 block w-full rounded border p-3"
                         >

@@ -6,7 +6,7 @@ defineProps<{ filterErrors: string[] }>();
 <template>
     <section class="py-16">
         <Head title="Check your search"
-            ><meta name="robots" content="noindex"
+            ><meta head-key="robots" name="robots" content="noindex"
         /></Head>
         <h1>Check your search</h1>
         <ul class="list-disc space-y-3 py-6 pl-6">

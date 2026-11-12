@@ -242,8 +242,9 @@ function areaUrl(city: string, area: string) {
                                     <option
                                         v-for="period in options.rental_periods"
                                         :key="period"
+                                        :value="period"
                                     >
-                                        {{ period }}
+                                        Per {{ period }}
                                     </option>
                                 </select></label
                             >

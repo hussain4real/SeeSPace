@@ -20,7 +20,8 @@ for ($index = 0; $index < 17; $index++) {
         'purpose' => $isLand ? 'sale' : 'rent',
         'category' => $asset->category,
         'price_units' => (100 + $index) * 10000,
-        'rental_period' => $isLand ? null : 'test-period',
+        'currency' => 'NGN',
+        'rental_period' => $isLand ? null : 'month',
         'bedrooms' => $isLand ? null : 2,
         'bathrooms' => $isLand ? null : 1,
         'approved_at' => $isLand ? now() : now()->subMinute(),
@@ -28,6 +29,9 @@ for ($index = 0; $index < 17; $index++) {
     $listing->forceFill(['public_revision_id' => $revision->id])->save();
     $references[] = $listing->public_id;
 }
-$fixtures = ['land' => $references[16], 'rent' => array_slice($references, 0, 16)];
+$yearListing = Listing::factory()->for(PropertyAsset::factory()->for($publisher))->create();
+$yearRevision = ListingRevision::factory()->for($yearListing)->create(['title' => 'Browser Yearly House', 'currency' => 'NGN', 'rental_period' => 'year', 'price_units' => 500000, 'approved_at' => now()->subMinutes(2)]);
+$yearListing->forceFill(['public_revision_id' => $yearRevision->id])->save();
+$fixtures = ['year' => $yearListing->public_id, 'land' => $references[16], 'rent' => array_slice($references, 0, 16)];
 file_put_contents(getenv('SEESPACE_BROWSER_DIRECTORY').'/fixtures.json', json_encode($fixtures, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR));
 echo json_encode($fixtures, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR).PHP_EOL;

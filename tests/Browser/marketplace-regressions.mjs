@@ -152,8 +152,8 @@ void test('R1 retains all edited filters through rerenders, submission, paginati
         category: 'house',
         city: 'Test City',
         area: 'Test Area',
-        currency: 'XTS',
-        rental_period: 'test-period',
+        currency: 'NGN',
+        rental_period: 'month',
         bedrooms: '2',
         bathrooms: '1',
         min_price: '100',
@@ -167,8 +167,8 @@ void test('R1 retains all edited filters through rerenders, submission, paginati
         category: 'house',
         city: 'Test City',
         area: 'Test Area',
-        currency: 'XTS',
-        rental_period: 'test-period',
+        currency: 'NGN',
+        rental_period: 'month',
         min_price: '100',
         max_price: '115',
         bedrooms: '2',
@@ -388,4 +388,40 @@ void test('Open Courtyard keeps search edits, link actions and area discovery ac
     );
     await screenshot('integrated-mobile');
     await call('Emulation.setEmulatedMedia', { features: [] });
+});
+
+void test('approved pricing displays NGN monthly yearly and sale totals without mixing comparisons', async () => {
+    await load(
+        '/listings?purpose=rent&currency=NGN&rental_period=month&sort=price_asc',
+    );
+    await waitFor('document.querySelectorAll(".space-card").length === 12');
+    assert.ok(
+        (
+            await evaluate(
+                '[...document.querySelectorAll(".public-card .public-price")].map(e=>e.textContent)',
+            )
+        ).every((text) => text.includes('NGN') && text.includes('per month')),
+    );
+    await load(
+        '/listings?purpose=rent&currency=NGN&rental_period=year&sort=price_asc',
+    );
+    await waitFor('document.querySelectorAll(".space-card").length === 1');
+    assert.match(
+        await evaluate(
+            'document.querySelector(".public-card .public-price").textContent',
+        ),
+        /NGN[\s\S]*per year/,
+    );
+    await load(`/listings/${fixtures.year}`);
+    assert.ok(await evaluate('document.body.textContent.includes("Per year")'));
+    await load(`/listings/${fixtures.land}`);
+    assert.ok(
+        await evaluate('document.body.textContent.includes("Sale total")'),
+    );
+    assert.equal(
+        await evaluate(
+            'document.body.textContent.includes("Per month") || document.body.textContent.includes("Per year")',
+        ),
+        false,
+    );
 });

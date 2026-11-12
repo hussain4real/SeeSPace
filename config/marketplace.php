@@ -1,7 +1,7 @@
 <?php
 
 return [
-    // Supported values await D03 approval. Tests supply synthetic values only.
-    'currencies' => [],
-    'rental_periods' => [],
+    // Approved pricing: NGN totals for sale, NGN per month or year for rent.
+    'currencies' => ['NGN'],
+    'rental_periods' => ['month', 'year'],
 ];

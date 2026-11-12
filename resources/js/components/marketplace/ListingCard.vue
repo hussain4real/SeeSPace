@@ -25,8 +25,8 @@ defineProps<{ listing: PublicListing }>();
             <p class="public-price">
                 {{ listing.price.currency }} {{ listing.price.amount
                 }}<span v-if="listing.price.rental_period">
-                    / {{ listing.price.rental_period }}</span
-                >
+                    per {{ listing.price.rental_period }}</span
+                ><span v-else> total</span>
             </p>
             <h2>
                 <Link :href="listing.url">{{ listing.title }}</Link>

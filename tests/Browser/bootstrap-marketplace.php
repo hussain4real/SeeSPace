@@ -39,7 +39,6 @@ function marketplaceBrowserApp(bool $initialize = false): Application
     $app = require dirname(__DIR__, 2).'/bootstrap/app.php';
     $app->useEnvironmentPath($directory);
     $app->make(Kernel::class)->bootstrap();
-    config(['marketplace.currencies' => ['XTS'], 'marketplace.rental_periods' => ['test-period']]);
     Http::preventStrayRequests();
     Mail::fake();
     Notification::fake();

@@ -40,7 +40,36 @@ The six canonical SS101–SS106 records follow the source brief's Demo City inve
 | F06     | Guest draft → safe 404; unrelated publisher → 403; revoked agent → blocked workspace; unavailable listing                               | Passed at all three widths; these are fixture demonstrations, not backend security tests                    |
 | F07     | Report → operator review → suspend → public removal → restore to queue → review new revision → approve                                  | Passed at all three widths                                                                                  |
 
-## Checks actually completed
+## Six-point local design iteration · 12 November 2026
+
+Aminu requested “try them all the 6 points let's see”. This is a local M2 revision for review, not design acceptance or permission to publish. No PHP, auth/team/settings code, database, dependencies, external services or generated source images changed.
+
+| Requested change                    | Implemented behavior and review evidence                                                                                                                                                                                                                                                                                                                                                             |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Living emerald / sage            | Deep emerald actions, sage surfaces and separate soft mint house / lime land gradients; illustrated by the home and results captures. Measured text contrasts: action/white 7.14:1, muted/paper 5.61:1, muted/darkest home surface 4.86:1, ink/land 9.85:1.                                                                                                                                          |
+| 2. Responsive cards / quick actions | Fine-pointer hover lifts cards 4 px and gently enlarges photos. Enquire and Show on map remain visible on keyboard and touch; links retain current filters. Touch does not require hover.                                                                                                                                                                                                            |
+| 3. Photo peek                       | Mouse zones, horizontal touch swipe and labelled previous/next buttons. A single-photo listing includes an explicitly labelled **detail crop of that same photo**, not a new angle. Multi-photo fixtures use their actual photo list. Native touch testing confirmed vertical page scrolling still works.                                                                                            |
+| 4. Coordinated map / list           | Hover and keyboard focus highlight the matching marker/card. Explicit selection synchronizes both views, selects the correct result page, and offers focusable “Show on map” / “Show selected space in list” controls. Filtering removes invalid selections. The SVG is a labelled fictional Demo City illustration, with no geographic coordinates, location claim, device location or map service. |
+| 5. Condensing search                | The hero form transitions into a compact sticky results filter on search, using the native View Transition API when available. Purpose, area, kind, budget, bedrooms, sort and page remain URL state. Cancelled filter edits are discarded. Reduced motion and unsupported browsers navigate immediately. No scroll animation loop or pinned hero obscures results.                                  |
+| 6. Editorial discovery              | Three photo/gradient neighbourhood cards with sample listing counts and starting prices calculated from the fixtures. Their buttons open matching searches. All areas and descriptions are fictional; no amenities, travel times, safety or investment claims are invented.                                                                                                                          |
+
+New reusable components are `SearchPanel`, `PhotoPeek`, `DiscoveryMap` and `NeighbourhoodDiscovery`. Existing `ListingCard` and the public sample adapter coordinate them. Motion lasts 180–240 ms, uses transforms and native transitions, and is disabled under reduced motion. Existing images are reused and non-hero imagery remains lazy-loaded; no animation/map/image dependency was added.
+
+### Checks rerun for this iteration
+
+- Formatting/lint and Vue types passed; production frontend build passed on Node 24.15.0 with Herd-aware PATH. The existing optional `fontaine` fallback warning remains.
+- Isolated Chrome: **all six points at 360 / 768 / 1440 px**. Checked mouse photo zones, keyboard previous/next, native emulated-touch horizontal swipes and vertical scrolling, persistent quick actions, map/list selection across pagination, focus transfer/highlight retention, repeated map toggles, filtered/empty recovery and editorial search results.
+- Filters: apply, three repeated edit/Escape cancellations per width, focus return, quick enquiry/Back, reload and URL state. Sticky toolbar position and keyboard controls below it were checked. No unintended horizontal overflow or duplicate IDs on checked views.
+- Five rapid-search cycles (15 submit events) and ten Rent/Buy changes passed with no transition errors. Reduced motion suppresses hero morph/card lift/photo transitions. The no-View-Transition-API fallback passed at all three widths. 200% **CSS zoom** on results did not overflow.
+- **F01–F07 rerun at all three widths**, including publisher/operator fixtures, interruption/retry/rejection paths and repeated submissions. Zero browser page/console errors. The six-point checks observed zero external requests and zero non-GET/HEAD requests.
+- Actual desktop/tablet/mobile home, results, map selection, sticky toolbar, photo peek and neighbourhood captures were reviewed. The portable artifact contains current captures and evidence; offline validation is recorded with the delivery.
+- Current evidence/scripts: `/tmp/seespace-m2-iteration/` (`six-point-results.json`, `flow-results.json`, `repeated-results.json`, browser scripts and captures). Initial M2 evidence remains separately under `/tmp/seespace-m2-review/`.
+
+The PHP test suite, Pint and PHPStan were **not rerun for this frontend-only iteration**; their earlier results are below. Still unrun: screen-reader/axe audit, Safari/Firefox, physical touch devices, native browser-toolbar zoom, performance/load testing and CI for this local revision. Large original PNG assets remain a prototype limitation; production responsive image optimisation is still pending. The visual direction and interactions await Aminu's M2 acceptance. D01–D12 remain open.
+
+Implementation references: [MDN native view transitions](https://developer.mozilla.org/en-US/docs/Web/API/Document/startViewTransition) and [MDN touch-action](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/touch-action).
+
+## Initial M2 checks (earlier checkpoint)
 
 - `npm run check`: formatting and lint passed, 98 formatted files / 85 linted files at the final component checkpoint. `npm run types:check`: passed.
 - Production frontend build: passed with installed Node 24.15.0 and Herd-aware PATH. Existing optional `fontaine` fallback warning remains; no dependency or build configuration was changed. The initial global Node 22.7 build also completed but emitted an unsupported-version warning; the final build used Node 24.
@@ -58,9 +87,10 @@ Not run: full PHP suite, full WCAG/axe audit (axe was not installed), VoiceOver/
 ## Evidence and design limits
 
 - [Desktop home](home-desktop.png) · [Mobile home](home-mobile.png)
+- [Desktop results / illustrative map](results-desktop.png) · [Mobile map selection](map-mobile.png) · [Editorial discovery](editorial-desktop.png)
 - [Mobile editor](editor-mobile.png) · [Desktop operations](operations-desktop.png)
 - Complete local capture/check directory: `/tmp/seespace-m2-review/` (including `flow-results.json`, `accessibility-results.json` and the temporary browser scripts).
-- Portable review: `SeeSpace-Open-Courtyard-M2-Review-2026-11-12.html` (12,865,553 bytes), Library ID `libfile_fde3_f-9229935858e48191895d221292651467_df41132c386c8191b1a0cecc1c16ef11`, version 0. All 18 embedded captures validated offline. This is a screenshot/evidence review; use the local app for interaction.
+- Portable review: `SeeSpace-Open-Courtyard-M2-Review-2026-11-12.html`, Library ID `libfile_fde3_f-9229935858e48191895d221292651467_df41132c386c8191b1a0cecc1c16ef11`. The six-point iteration is saved as **version 1**, 24,664,525 bytes, preserving the same Library identity/history; local metadata was applied. All **36 captures** decoded offline in Chrome, and the review document passed 360/1440 px layout checks with no page errors. This is a screenshot/evidence review; use the local app for interaction.
 - Source components: `resources/js/pages/prototype/Studio.vue` and `resources/js/components/prototype/`.
 - Scoped styles: `resources/css/prototype.css`; three generated photos: `resources/js/assets/prototype/`.
 

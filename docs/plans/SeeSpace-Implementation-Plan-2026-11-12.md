@@ -1,6 +1,6 @@
 # SeeSpace implementation plan
 
-Version 1.3 • 12 November 2026 • Planning baseline, orchestration map and selected-direction prototype tracking for Aminu
+Version 1.4 • 12 November 2026 • Planning baseline, orchestration map and selected-direction prototype tracking for Aminu
 
 ## Direction and how to use this plan
 
@@ -11,6 +11,8 @@ The first product is a Nigeria-first public property marketplace. Anyone can bro
 ### Current checkpoint: Open Courtyard selected; M2 local acceptance candidate
 
 Aminu selected **A / Open Courtyard on 12 November 2026** and authorized the next frontend-only prototype stage. Its spacious, photography-led identity is the selected visual direction. This selection does not settle D01–D12. M2 is implemented and locally validated on `feat/open-courtyard-prototype`, based on `0109882c7895ad9e46f6e10bad6e9a0aa7168f71`. Public draft PR #1 remains the separately authorized M1 documentation/design delivery. No broader M2 publication, merge or deployment is authorized. **The next gate is Aminu's acceptance of the responsive prototype and F01–F07 before M3.**
+
+On 12 November Aminu requested all six discovery refinements: emerald/sage and house/land gradients, responsive cards/quick actions, photo peek, coordinated illustrative map/list, a condensing sticky search, and editorial fictional neighbourhood discovery. They are implemented and locally checked at 360/768/1440 in the existing M2 candidate. No later milestone or product/policy decision is thereby approved. Publishing remains out of scope.
 
 - [M2 prototype, walkthrough and validation evidence](../design/open-courtyard-prototype/README.md)
 - [Visual review and design notes](../design/phase-1/README.md) · [Local review page](../design/phase-1/review.html)

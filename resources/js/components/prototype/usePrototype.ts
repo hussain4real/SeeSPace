@@ -104,18 +104,28 @@ function createPrototype() {
     function href(target: Screen, extra: Record<string, string | number> = {}) {
         return index.url({ query: { screen: target, ...extra } });
     }
-    function go(target: Screen, extra: Record<string, string | number> = {}) {
+    function go(
+        target: Screen,
+        extra: Record<string, string | number> = {},
+        options: {
+            preserveScroll?: boolean;
+            focusHeading?: boolean;
+            onNavigated?: () => void;
+        } = {},
+    ) {
         message.value = '';
         router.push({
             url: href(target, extra),
             preserveState: true,
-            preserveScroll: false,
+            preserveScroll: options.preserveScroll ?? false,
             onSuccess: () => {
-                void nextTick(() =>
-                    document
-                        .querySelector<HTMLElement>('#prototype-heading')
-                        ?.focus(),
-                );
+                void nextTick(() => {
+                    if (options.focusHeading !== false)
+                        document
+                            .querySelector<HTMLElement>('#prototype-heading')
+                            ?.focus();
+                    options.onNavigated?.();
+                });
             },
         });
     }

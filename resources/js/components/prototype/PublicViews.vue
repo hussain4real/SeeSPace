@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue';
 import { Button } from '@/components/ui/button';
 import ListingCard from './ListingCard.vue';
 import {
@@ -9,7 +9,10 @@ import {
     publisherScreens,
 } from './model';
 import PrototypeModal from './PrototypeModal.vue';
-import PurposeSelector from './PurposeSelector.vue';
+import SearchPanel from './SearchPanel.vue';
+import DiscoveryMap from './DiscoveryMap.vue';
+import NeighbourhoodDiscovery from './NeighbourhoodDiscovery.vue';
+import type { Purpose } from './model';
 import PriceDisplay from './PriceDisplay.vue';
 import { usePrototype } from './usePrototype';
 const state = usePrototype();
@@ -66,10 +69,111 @@ const visibleResults = computed(() =>
     results.value.slice((filters.value.page - 1) * 3, filters.value.page * 3),
 );
 const pages = computed(() => Math.max(1, Math.ceil(results.value.length / 3)));
+const mapVisible = ref(true);
+const mapSelection = ref<string | null>(null);
+const mapHighlight = ref<string | null>(null);
+let searchTransition: ViewTransition | undefined;
+let searchSequence = 0;
+const extraFilters = computed(() =>
+    [
+        filters.value.maximum
+            ? `up to ₦${Number(filters.value.maximum).toLocaleString()}`
+            : '',
+        filters.value.beds ? `${filters.value.beds}+ beds` : '',
+    ]
+        .filter(Boolean)
+        .join(' · '),
+);
+watch(results, (rows) => {
+    if (!rows.some((row) => row.id === mapSelection.value))
+        mapSelection.value = null;
+    mapHighlight.value = null;
+});
+onBeforeUnmount(() => searchTransition?.skipTransition());
+function openFilters() {
+    Object.assign(search, filters.value);
+    filterOpen.value = true;
+}
+function closeFilters() {
+    filterOpen.value = false;
+    Object.assign(search, filters.value);
+}
 function searchSpaces(page = 1) {
     if (search.kind === 'land') search.beds = '';
-    go('results', { ...search, page });
+    const query = { ...search, page };
+    const sequence = ++searchSequence;
     filterOpen.value = false;
+    searchTransition?.skipTransition();
+    if (
+        screen.value === 'home' &&
+        typeof document.startViewTransition === 'function' &&
+        !matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+        searchTransition = document.startViewTransition(
+            () =>
+                new Promise<void>((resolve) => {
+                    if (sequence !== searchSequence) {
+                        resolve();
+                        return;
+                    }
+                    go('results', query, { onNavigated: resolve });
+                }),
+        );
+        void searchTransition.ready.catch(() => {});
+        void searchTransition.finished.catch(() => {});
+    } else go('results', query);
+}
+function exploreArea(area: string, purpose: Purpose, kind: 'all' | 'land') {
+    Object.assign(search, {
+        area,
+        purpose,
+        kind,
+        maximum: '',
+        beds: '',
+        sort: 'newest',
+        page: 1,
+    });
+    searchSpaces();
+}
+function highlightListing(id: string | null) {
+    mapHighlight.value =
+        id ??
+        document.activeElement
+            ?.closest('[data-map-listing]')
+            ?.getAttribute('data-map-listing') ??
+        null;
+}
+function selectMapListing(
+    id: string,
+    destination: 'map' | 'list' | 'none' = 'none',
+) {
+    const at = results.value.findIndex((row) => row.id === id);
+    if (at < 0) return;
+    mapSelection.value = id;
+    mapVisible.value = true;
+    const focus = () => {
+        if (destination === 'none') return;
+        void nextTick(() => {
+            const target = document.getElementById(
+                `${destination === 'map' ? 'map' : 'space-link'}-${id}`,
+            );
+            target?.focus({ preventScroll: true });
+            target?.scrollIntoView({
+                block: 'center',
+                behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
+                    ? 'instant'
+                    : 'smooth',
+            });
+        });
+    };
+    const page = Math.floor(at / 3) + 1;
+    if (page !== filters.value.page)
+        go(
+            'results',
+            { ...filters.value, page },
+            { preserveScroll: true, focusHeading: false, onNavigated: focus },
+        );
+    else focus();
 }
 function submitEnquiry() {
     if (
@@ -165,34 +269,12 @@ function submitReport() {
                         Houses to call home. Land to build on.<br />Your next
                         chapter starts with a place.
                     </p>
-                    <form class="search-box" @submit.prevent="searchSpaces()">
-                        <PurposeSelector v-model="search.purpose" />
-                        <div class="search-fields">
-                            <div>
-                                <label for="home-area"
-                                    >Where are you looking?</label
-                                ><input
-                                    id="home-area"
-                                    v-model="search.area"
-                                    placeholder="Try Garden District"
-                                />
-                            </div>
-                            <div>
-                                <label for="home-kind">Property type</label
-                                ><select id="home-kind" v-model="search.kind">
-                                    <option value="all">
-                                        Houses &amp; land
-                                    </option>
-                                    <option value="house">Houses</option>
-                                    <option value="land">Land</option>
-                                </select>
-                            </div>
-                            <Button type="submit" class="primary-button"
-                                >Find a space
-                                <span aria-hidden="true">↗</span></Button
-                            >
-                        </div>
-                    </form>
+                    <SearchPanel
+                        v-model:purpose="search.purpose"
+                        v-model:area="search.area"
+                        v-model:kind="search.kind"
+                        @search="searchSpaces()"
+                    />
                     <p class="small muted">
                         Explore fictional listings in Demo City. No payments or
                         bookings.
@@ -252,6 +334,7 @@ function submitReport() {
                     </p>
                 </div>
             </section>
+            <NeighbourhoodDiscovery @explore="exploreArea" />
             <section class="wrap publisher-callout">
                 <div>
                     <p class="eyebrow">Have a place to share?</p>
@@ -270,7 +353,21 @@ function submitReport() {
             </section>
         </template>
 
-        <section v-else-if="screen === 'results'" class="wrap page-section">
+        <section
+            v-else-if="screen === 'results'"
+            class="wrap page-section results-page"
+        >
+            <div class="sticky-search">
+                <SearchPanel
+                    v-model:purpose="search.purpose"
+                    v-model:area="search.area"
+                    v-model:kind="search.kind"
+                    compact
+                    :extra="extraFilters"
+                    @search="searchSpaces()"
+                    @edit="openFilters"
+                />
+            </div>
             <p class="eyebrow">Your search, a little simpler</p>
             <div class="section-heading">
                 <h1 id="prototype-heading" tabindex="-1">
@@ -280,8 +377,16 @@ function submitReport() {
                             : 'Room for your plans.'
                     }}
                 </h1>
-                <Button class="secondary-button" @click="filterOpen = true"
-                    >Filters &amp; sort</Button
+                <Button
+                    v-if="
+                        visibleResults.length &&
+                        !['loading', 'offline'].includes(scenario)
+                    "
+                    class="secondary-button map-toggle"
+                    :aria-expanded="mapVisible"
+                    aria-controls="results-map"
+                    @click="mapVisible = !mapVisible"
+                    >{{ mapVisible ? 'Hide map' : 'Show map' }}</Button
                 >
             </div>
             <p class="muted">
@@ -329,12 +434,32 @@ function submitReport() {
             <template v-else
                 ><div
                     v-if="visibleResults.length"
-                    class="property-grid results-grid"
+                    class="results-layout"
+                    :class="{ 'list-only': !mapVisible }"
                 >
-                    <ListingCard
-                        v-for="item in visibleResults"
-                        :key="item.id"
-                        :listing="item"
+                    <div class="results-list">
+                        <div class="property-grid results-grid">
+                            <ListingCard
+                                v-for="item in visibleResults"
+                                :key="item.id"
+                                :listing="item"
+                                selectable
+                                :selected="mapSelection === item.id"
+                                :highlighted="mapHighlight === item.id"
+                                @select="selectMapListing($event, 'map')"
+                                @highlight="highlightListing"
+                            />
+                        </div>
+                    </div>
+                    <DiscoveryMap
+                        v-show="mapVisible"
+                        id="results-map"
+                        :listings="results"
+                        :selected-id="mapSelection"
+                        :highlighted-id="mapHighlight"
+                        @select="selectMapListing($event)"
+                        @highlight="highlightListing"
+                        @locate="selectMapListing($event, 'list')"
                     />
                 </div>
                 <div v-else class="empty-state">
@@ -798,7 +923,7 @@ function submitReport() {
         <PrototypeModal
             :open="filterOpen"
             title="Find your kind of space"
-            @close="filterOpen = false"
+            @close="closeFilters"
             ><form class="stack-form" @submit.prevent="searchSpaces()">
                 <div class="form-grid">
                     <div>

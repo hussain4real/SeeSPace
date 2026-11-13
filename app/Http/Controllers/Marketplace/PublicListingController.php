@@ -68,7 +68,7 @@ class PublicListingController extends Controller
     {
         $revision = ListingRevision::query()->publiclyVisible()->where('listings.public_id', $reference)->first();
         if (! $revision) {
-            Inertia::resolveUrlUsing(fn () => route('marketplace.index', absolute: false));
+            Inertia::resolveUrlUsing(fn () => route('marketplace.show', 'unavailable', false));
 
             return Inertia::render('marketplace/NotFound')->withViewData('marketplaceNotFound', true)->toResponse($request)->setStatusCode(404);
         }

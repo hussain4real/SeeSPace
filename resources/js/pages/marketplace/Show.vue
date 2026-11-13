@@ -45,6 +45,12 @@ defineProps<{ listing: PublicListing; metadata: MarketplaceMetadata }>();
             <p class="detail-location">
                 {{ listing.area }}, {{ listing.city }}
             </p>
+            <p
+                v-if="listing.publisher_display_name"
+                class="muted public-publisher"
+            >
+                Listed by {{ listing.publisher_display_name }}
+            </p>
         </div>
         <div class="marketplace-detail">
             <div>

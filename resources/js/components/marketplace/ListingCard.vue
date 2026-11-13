@@ -32,6 +32,12 @@ defineProps<{ listing: PublicListing }>();
                 <Link :href="listing.url">{{ listing.title }}</Link>
             </h2>
             <p class="muted">{{ listing.area }}, {{ listing.city }}</p>
+            <p
+                v-if="listing.publisher_display_name"
+                class="muted public-publisher"
+            >
+                Listed by {{ listing.publisher_display_name }}
+            </p>
             <ul class="public-facts" aria-label="Property features">
                 <template v-if="listing.category === 'house'"
                     ><li v-if="listing.bedrooms !== null">

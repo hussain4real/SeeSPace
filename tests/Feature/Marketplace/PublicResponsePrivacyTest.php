@@ -24,6 +24,7 @@ beforeEach(function () {
 function privacyInventory(): array
 {
     $listing = Listing::factory()->create();
+    $listing->propertyAsset->publisher->forceFill(['approved_display_name' => 'PRIVATE-SUBMITTED-DISPLAY-NAME'])->save();
     $publisherUser = $listing->propertyAsset->publisher->user;
     $publisherUser->update(['name' => 'PRIVATE-PUBLISHER-NAME', 'email' => 'private-publisher@example.test']);
     $revision = ListingRevision::factory()->for($listing)->create([
@@ -39,7 +40,7 @@ function privacyInventory(): array
     $viewer->update(['current_team_id' => $team->id]);
 
     return ['listing' => $listing, 'viewer' => $viewer, 'sentinels' => [
-        'PRIVATE-PUBLISHER-NAME', 'private-publisher@example.test', 'PRIVATE-ADDRESS-SENTINEL',
+        'PRIVATE-PUBLISHER-NAME', 'private-publisher@example.test', 'PRIVATE-ADDRESS-SENTINEL', 'PRIVATE-SUBMITTED-DISPLAY-NAME',
         'PRIVATE-PENDING-TITLE', 'PRIVATE-PENDING-DESCRIPTION', 'PRIVATE-DRAFT-TITLE',
         'PRIVATE-VIEWER-NAME', 'private-viewer@example.test', 'PRIVATE-TEAM-NAME',
         'PRIVATE-FLASH-VALUE', 'PRIVATE-SESSION-ERROR', 'PRIVATE-OLD-INPUT', 'PRIVATE-UNRECOGNIZED-QUERY',
@@ -114,7 +115,7 @@ test('public responses expose only the public contract with private inventory an
                 'title' => 'Courtyard house', 'description' => 'A bright home with a shaded courtyard.',
                 'purpose' => 'rent', 'category' => 'house', 'city' => 'Test City', 'area' => 'Test Area',
                 'price' => ['amount' => '125.0000', 'currency' => 'NGN', 'rental_period' => 'month'],
-                'bedrooms' => 2, 'bathrooms' => 1, 'size' => null, 'size_unit' => null, 'media' => [],
+                'bedrooms' => 2, 'bathrooms' => 1, 'size' => null, 'size_unit' => null, 'media' => [], 'publisher_display_name' => null,
             ]);
         }
     }
@@ -183,3 +184,28 @@ test('default NGN public reads immediately stop returning a newly ineligible sna
     expect(privacyDatabaseSnapshot())->toEqual($before);
     Http::assertNothingSent();
 })->with(['draft', 'pending pointer', 'withdrawn', 'suspended', 'publisher revoked'])->with(['guest' => false, 'signed in' => true]);
+
+test('public responses clear private shared props retained by an earlier request', function (string $surface) {
+    ['listing' => $listing, 'viewer' => $viewer, 'sentinels' => $sentinels] = privacyInventory();
+    $this->actingAs($viewer);
+    $url = match ($surface) {
+        'home' => route('home'), 'results' => route('marketplace.index'),
+        'detail' => route('marketplace.show', $listing->public_id),
+        'unavailable' => route('marketplace.show', 'unknown'),
+        'invalid' => route('marketplace.index', ['purpose' => 'invalid']),
+    };
+
+    foreach ([[], ['X-Inertia' => 'true']] as $headers) {
+        $this->get(route('profile.edit'), ['X-Inertia' => 'true'])->assertOk()->assertJsonPath('props.auth.user.name', 'PRIVATE-VIEWER-NAME');
+        $response = $this->get($url, $headers);
+
+        match ($surface) {
+            'unavailable' => $response->assertNotFound(), 'invalid' => $response->assertUnprocessable(), default => $response->assertOk(),
+        };
+        $props = $headers === [] ? $response->viewData('page')['props'] : $response->json('props');
+        expect($props)->not->toHaveKeys(['auth', 'teams', 'currentTeam', 'name', 'errors', 'sidebarOpen']);
+        foreach ($sentinels as $sentinel) {
+            $response->assertDontSee($sentinel, false);
+        }
+    }
+})->with(['home', 'results', 'detail', 'unavailable', 'invalid']);

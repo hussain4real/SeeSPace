@@ -1,5 +1,11 @@
 # M3 readiness and ownership handoff
 
+## Public-contract candidate returned for review · 13 November 2026
+
+The bounded approved-name, neutral unavailable and same-property rent/sale slice is implemented from frozen `530f3b9f95279fff2d72a2f4574334114438a0ad`. [Implementation, executed checks and limits](SeeSpace-M3-Public-Contracts-2026-11-13.md) records **314 full tests / 4,788 assertions**, **163 marketplace tests / 4,136 assertions**, **10 browser regressions**, disposable SQLite fresh/upgrade/rollback preservation and passed types/build/Pint/PHPStan. Full frontend formatting still flags two pre-existing reports; application/browser scoped checks and all lint pass. The private manifest identifies the exact candidate head.
+
+Name approval/change authority and historical semantics remain gated; there is no live approval endpoint or account-name fallback. Unavailable responses expose no former data, detail history revalidates, and sibling listing availability remains independent. Retention/audit/media/operational and complete M3 acceptance gates remain separate. **Independent review before local integration; no publication or deployment.** Historical preparation statements below are superseded only for this bounded slice.
+
 ## Approved identity, unavailable response and separate listings · 13 November 2026
 
 Source: Aminu explicitly answered **“Yes”** to the three defaults below, relayed by coordinator thread `01a1a77a-6f67-7714-98c1-610ab2606021` on **13 November 2026**. These are approvals to implement, not implementation or M3 acceptance evidence. This dated block supersedes older statements that these three choices remain undecided; historical checkpoints below retain their original evidence.

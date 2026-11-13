@@ -127,6 +127,8 @@ before(async () => {
             exceptions.push(message.params);
     });
     await call('Page.enable');
+    await call('Page.bringToFront');
+    await call('Emulation.setFocusEmulationEnabled', { enabled: true });
     await call('Runtime.enable');
 });
 after(async () => {
@@ -904,4 +906,211 @@ void test('explicit searches announce once and focus results without hijacking e
     }
     observations.push({ touchSearch: true, cancelledSearchSilent: true });
     await call('Emulation.setEmulatedMedia', { features: [] });
+});
+
+void test('approved publisher names are escaped on home results and details with no account fallback', async () => {
+    for (const width of [1440, 360]) {
+        await call('Emulation.setDeviceMetricsOverride', {
+            width,
+            height: 1000,
+            deviceScaleFactor: 1,
+            mobile: false,
+        });
+        for (const path of ['/', '/listings', `/listings/${fixtures.land}`]) {
+            await load(path);
+            await waitFor('!!document.querySelector(".public-publisher")');
+            assert.ok(
+                await evaluate(
+                    'document.querySelector(".public-publisher").textContent.includes("Fixture <Courtyard> & Co")',
+                ),
+            );
+            assert.equal(
+                await evaluate('document.querySelectorAll("courtyard").length'),
+                0,
+            );
+            assert.equal(
+                await evaluate(
+                    '/PRIVATE-BROWSER-ACCOUNT|private-browser@example.test|PRIVATE-SUBMITTED-NAME/.test(document.documentElement.outerHTML)',
+                ),
+                false,
+            );
+            await screenshot(
+                `identity-${path === '/' ? 'home' : path === '/listings' ? 'results' : 'detail'}-${width}`,
+            );
+        }
+        await load(`/listings/${fixtures.year}`);
+        assert.equal(
+            await evaluate(
+                'document.querySelectorAll(".public-publisher").length',
+            ),
+            0,
+        );
+        assert.equal(
+            await evaluate(
+                'document.documentElement.outerHTML.includes("PRIVATE-SUBMITTED-NAME")',
+            ),
+            false,
+        );
+    }
+    observations.push({
+        approvedNameEscaped: true,
+        unapprovedNameAbsent: true,
+        identityWidths: [1440, 360],
+    });
+});
+
+void test('unavailable navigation refresh and detail history revalidate without former content or metadata', async () => {
+    const resultsTitle = 'Houses and land for rent or sale';
+    const resultsDescription =
+        'Find your next space. Browse houses and land by city and area.';
+    const { execFileSync } = await import('node:child_process');
+    const php = process.env.SEESPACE_BROWSER_PHP;
+    assert.ok(
+        php?.startsWith('/workspace/'),
+        'Supply the isolated PHP fixture runner.',
+    );
+    for (const [index, state, width] of [
+        [0, 'withdrawn_at', 1440],
+        [1, 'suspended_at', 360],
+    ]) {
+        const fixture = fixtures.matrix[index];
+        const path = `/listings/${fixture.reference}`;
+        await call('Emulation.setDeviceMetricsOverride', {
+            width,
+            height: 1000,
+            deviceScaleFactor: 1,
+            mobile: false,
+        });
+        await load(path);
+        await waitFor(
+            `document.querySelector('h1')?.textContent === ${JSON.stringify(fixture.title)}`,
+        );
+        await evaluate('document.querySelector(".detail-heading a").click()');
+        await assertHead('/listings', resultsTitle, resultsDescription);
+        execFileSync(
+            php,
+            ['tests/Browser/mark-unavailable.php', fixture.reference, state],
+            { cwd: process.cwd(), stdio: 'pipe' },
+        );
+        await evaluate(
+            'window.__detailHistoryOldDocument = true; history.back()',
+        );
+        await waitFor(
+            '!window.__detailHistoryOldDocument && document.querySelector("h1")?.textContent === "Listing unavailable"',
+        );
+        const neutralHead = {
+            canonical: [],
+            description: [],
+            ogTitle: [],
+            ogDescription: [],
+            ogUrl: [],
+            robots: ['noindex'],
+        };
+        for (const visit of ['history', 'refresh', 'direct']) {
+            if (visit === 'refresh') {
+                await evaluate(
+                    'window.__detailHistoryOldDocument = true; location.reload()',
+                );
+                await waitFor(
+                    '!window.__detailHistoryOldDocument && document.querySelector("h1")?.textContent === "Listing unavailable"',
+                );
+            } else if (visit === 'direct') {
+                await load(path);
+            }
+            await waitFor(
+                'document.querySelector("meta[name=robots]")?.content === "noindex"',
+            );
+            assert.deepEqual(await head(), neutralHead);
+            const rendered = await evaluate(
+                'document.querySelector("main").innerText',
+            );
+            for (const former of [
+                fixture.title,
+                fixture.description,
+                fixture.amount,
+                'Fixture <Courtyard> & Co',
+                'PRIVATE-',
+                'NGN',
+            ]) {
+                assert.equal(
+                    rendered.includes(former),
+                    false,
+                    `No ${former} after ${visit}`,
+                );
+            }
+            observations.push({
+                unavailable: state,
+                visit,
+                head: await head(),
+            });
+        }
+        await screenshot(`unavailable-${state}-${width}`);
+        await evaluate('document.querySelector("a.primary-button").click()');
+        await assertHead('/listings', resultsTitle, resultsDescription);
+        assert.equal(
+            await evaluate(`!!document.querySelector('a[href="${path}"]')`),
+            false,
+        );
+        const sibling = fixtures.matrix[index + 2];
+        await load(`/listings/${sibling.reference}`);
+        await waitFor(
+            `document.querySelector('h1')?.textContent === ${JSON.stringify(sibling.title)}`,
+        );
+        assert.ok((await head()).canonical[0].endsWith(sibling.reference));
+    }
+});
+
+void test('a stale result link navigates to the neutral unavailable page and clears its head', async () => {
+    const { execFileSync } = await import('node:child_process');
+    const fixture = fixtures.matrix[2];
+    const query = new URLSearchParams({
+        purpose: 'sale',
+        category: 'house',
+        city: fixture.city,
+    });
+    await load(`/listings?${query}`);
+    await waitFor(
+        `!!document.querySelector('a[href="/listings/${fixture.reference}"]')`,
+    );
+    execFileSync(
+        process.env.SEESPACE_BROWSER_PHP,
+        [
+            'tests/Browser/mark-unavailable.php',
+            fixture.reference,
+            'withdrawn_at',
+        ],
+        { cwd: process.cwd(), stdio: 'pipe' },
+    );
+    await evaluate(
+        `document.querySelector('a[href="/listings/${fixture.reference}"]').click()`,
+    );
+    await waitFor(
+        'document.querySelector("h1")?.textContent === "Listing unavailable" && location.pathname === "/listings/unavailable"',
+    );
+    assert.deepEqual(await head(), {
+        canonical: [],
+        description: [],
+        ogTitle: [],
+        ogDescription: [],
+        ogUrl: [],
+        robots: ['noindex'],
+    });
+    for (const value of [
+        fixture.title,
+        fixture.description,
+        fixture.amount,
+        'Fixture <Courtyard> & Co',
+    ]) {
+        assert.equal(
+            await evaluate(
+                `document.querySelector('main').innerText.includes(${JSON.stringify(value)})`,
+            ),
+            false,
+        );
+    }
+    observations.push({
+        staleResultLink: true,
+        neutralUnavailableUrl: '/listings/unavailable',
+        head: await head(),
+    });
 });

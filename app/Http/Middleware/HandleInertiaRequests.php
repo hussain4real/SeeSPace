@@ -48,6 +48,7 @@ class HandleInertiaRequests extends Middleware
     public function share(Request $request): array
     {
         if ($request->routeIs('home', 'marketplace.*')) {
+            Inertia::flushShared();
             Inertia::pullFlashed($request);
 
             return [];

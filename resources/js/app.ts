@@ -5,8 +5,11 @@ import AuthLayout from '@/layouts/AuthLayout.vue';
 import MarketplaceLayout from '@/layouts/MarketplaceLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { initializeFlashToast } from '@/lib/flashToast';
+import { initializeListingHistory } from '@/lib/listingHistory';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+
+initializeListingHistory();
 
 void createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),

@@ -24,6 +24,7 @@ class PublicListingResource extends JsonResource
             'bathrooms' => $this->category === 'house' ? $this->bathrooms : null,
             'size' => $this->size, 'size_unit' => $this->size_unit,
             'media' => [],
+            'publisher_display_name' => $this->publisher_display_name,
         ];
     }
 }

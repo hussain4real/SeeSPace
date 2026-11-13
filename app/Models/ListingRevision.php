@@ -31,6 +31,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $approved_at
  * @property Carbon $created_at
  * @property-read string $public_id
+ * @property-read string|null $publisher_display_name
  */
 class ListingRevision extends Model
 {
@@ -64,6 +65,7 @@ class ListingRevision extends Model
     protected function publiclyVisible(Builder $query): void
     {
         $query->select('listing_revisions.*', 'listings.public_id')
+            ->selectRaw("CASE WHEN publishers.display_name_approved_at IS NOT NULL AND publishers.display_name_approved_at <= ? AND TRIM(publishers.approved_display_name) <> '' THEN publishers.approved_display_name ELSE NULL END AS publisher_display_name", [now()])
             ->join('listings', function (JoinClause $join): void {
                 $join->on('listings.public_revision_id', '=', 'listing_revisions.id')
                     ->on('listings.id', '=', 'listing_revisions.listing_id');

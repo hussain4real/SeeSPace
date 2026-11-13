@@ -38,7 +38,7 @@
 
         @vite(['resources/css/app.css', 'resources/js/app.ts', "resources/js/pages/{$page['component']}.vue"])
         <x-inertia::head>
-            <title data-inertia="">{{ isset($marketplaceNotFound) ? 'Listing not found · SeeSpace' : ($marketplaceMetadata['title'] ?? config('app.name', 'Laravel')) }}</title>
+            <title data-inertia="">{{ isset($marketplaceNotFound) ? 'Listing unavailable · SeeSpace' : ($marketplaceMetadata['title'] ?? config('app.name', 'Laravel')) }}</title>
             @isset($marketplaceNotFound)
                 <meta data-inertia="robots" name="robots" content="noindex">
             @endisset

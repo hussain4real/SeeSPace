@@ -38,10 +38,10 @@ test('public pages omit private data even when the viewer is signed in', functio
         ->assertDontSee('PRIVATE-ADDRESS-SENTINEL')->assertDontSee($pending->title)
         ->assertDontSee($viewer->name)->assertDontSee($viewer->email)->assertDontSee('PRIVATE-FLASH-SENTINEL')
         ->assertSee('rel="canonical"', false)->assertSee('Courtyard house');
-    $response->assertInertia(fn (Assert $page) => $page->component('marketplace/Show')->missing('auth')->missing('teams')->missing('currentTeam')->missing('errors')->has('listing', 14)->where('listing.price.amount', '125.0000')->where('listing.media', []));
+    $response->assertInertia(fn (Assert $page) => $page->component('marketplace/Show')->missing('auth')->missing('teams')->missing('currentTeam')->missing('errors')->has('listing', 15)->where('listing.price.amount', '125.0000')->where('listing.media', []));
     $json = $this->get(route('marketplace.show', $listing->public_id), ['X-Inertia' => 'true']);
     $json->assertOk()->assertJsonMissingPath('props.auth')->assertJsonMissingPath('flash')->assertJsonMissingPath('props.listing.publisher_id');
-    expect(array_keys($json->json('props.listing')))->toEqual(['reference', 'url', 'title', 'description', 'purpose', 'category', 'city', 'area', 'price', 'bedrooms', 'bathrooms', 'size', 'size_unit', 'media']);
+    expect(array_keys($json->json('props.listing')))->toEqual(['reference', 'url', 'title', 'description', 'purpose', 'category', 'city', 'area', 'price', 'bedrooms', 'bathrooms', 'size', 'size_unit', 'media', 'publisher_display_name']);
     Http::assertNothingSent();
 });
 
@@ -201,7 +201,7 @@ test('home is a distinct private-safe page with only three latest approved listi
         ->assertJsonCount(3, 'props.listings')
         ->assertJsonPath('props.listings.0.title', 'Latest courtyard');
     expect(array_keys($response->json('props')))->toEqual(['listings', 'metadata']);
-    expect(array_keys($response->json('props.listings.0')))->toEqual(['reference', 'url', 'title', 'description', 'purpose', 'category', 'city', 'area', 'price', 'bedrooms', 'bathrooms', 'size', 'size_unit', 'media']);
+    expect(array_keys($response->json('props.listings.0')))->toEqual(['reference', 'url', 'title', 'description', 'purpose', 'category', 'city', 'area', 'price', 'bedrooms', 'bathrooms', 'size', 'size_unit', 'media', 'publisher_display_name']);
     foreach (['PRIVATE-', 'Older approved', 'publisher_id', 'private_address'] as $private) {
         $response->assertDontSee($private);
         $this->get(route('home'))->assertOk()->assertDontSee($private);

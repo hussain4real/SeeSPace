@@ -13,6 +13,7 @@ export type PublicListing = {
     size: string | null;
     size_unit: string | null;
     media: never[];
+    publisher_display_name: string | null;
 };
 export type MarketplaceMetadata = {
     title: string;

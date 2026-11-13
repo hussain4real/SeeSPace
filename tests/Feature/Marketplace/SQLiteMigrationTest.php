@@ -27,7 +27,7 @@ test('SQLite fresh setup and scaffold upgrade preserve records across marketplac
         'database' => $database, 'url' => null, 'foreign_key_constraints' => true,
     ])]);
     $marketplaceMigration = 'database/migrations/2026_11_12_124017_create_marketplace_foundation_tables.php';
-    $paths = $upgrade ? array_values(array_filter(glob(database_path('migrations/*.php')), fn (string $path) => basename($path) !== basename($marketplaceMigration))) : [database_path('migrations')];
+    $paths = $upgrade ? array_values(array_filter(glob(database_path('migrations/*.php')), fn (string $path) => basename($path) < basename($marketplaceMigration))) : [database_path('migrations')];
     $arguments = ['--database' => $connection, '--force' => true, '--no-interaction' => true];
     $originalConnection = DB::getDefaultConnection();
     DB::setDefaultConnection($connection);
@@ -55,7 +55,7 @@ test('SQLite fresh setup and scaffold upgrade preserve records across marketplac
         expect(DB::connection($connection)->select('PRAGMA foreign_key_check'))->toBe([]);
         expect(DB::connection($connection)->selectOne('PRAGMA integrity_check')->integrity_check)->toBe('ok');
 
-        expect(Artisan::call('migrate:rollback', [...$arguments, '--path' => [$marketplaceMigration], '--step' => 1]))->toBe(0);
+        expect(Artisan::call('migrate:rollback', [...$arguments, '--path' => [$marketplaceMigration, 'database/migrations/2026_11_13_030650_add_approved_display_name_to_publishers_table.php'], '--step' => 2]))->toBe(0);
         expect(DB::connection($connection)->getSchemaBuilder()->hasTable('listings'))->toBeFalse();
         expect(scaffoldRows($connection))->toEqual($before);
         expect(Artisan::call('migrate', $arguments))->toBe(0);

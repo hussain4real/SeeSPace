@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Notification;
 function marketplaceBrowserApp(bool $initialize = false): Application
 {
     $directory = realpath(getenv('SEESPACE_BROWSER_DIRECTORY') ?: '');
-    if ($directory === false || ! str_starts_with($directory, sys_get_temp_dir().'/seespace-m3-browser-')) {
+    if ($directory === false || ! str_starts_with($directory, realpath(sys_get_temp_dir()).'/seespace-m3-browser-')) {
         throw new RuntimeException('Set SEESPACE_BROWSER_DIRECTORY to a dedicated /tmp/seespace-m3-browser-* directory.');
     }
     $database = $directory.'/inventory.sqlite';

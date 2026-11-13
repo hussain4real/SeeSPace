@@ -2,6 +2,10 @@ import { show } from '@/routes/marketplace';
 
 /** Revalidate detail history before Inertia can restore an obsolete public snapshot. */
 export function initializeListingHistory(): void {
+    if (typeof window === 'undefined') {
+        return;
+    }
+
     const marker = '__listing_reference__';
     const prefix = new URL(
         show.url(marker),

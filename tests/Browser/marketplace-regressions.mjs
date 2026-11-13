@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { after, before, test } from 'node:test';
+import { fixtureDirectory, markUnavailable } from './fixture-runner.mjs';
 
 // Uses existing Chromium/CDP and Node built-ins; no browser dependency is installed.
 const origin = process.env.SEESPACE_BROWSER_URL ?? 'http://127.0.0.1:8098';
@@ -11,11 +12,7 @@ for (const url of [origin, cdp]) {
         'Browser regression targets must be loopback URLs.',
     );
 }
-const directory = process.env.SEESPACE_BROWSER_DIRECTORY;
-assert.ok(
-    directory?.startsWith('/tmp/seespace-m3-browser-'),
-    'Use a dedicated disposable fixture directory.',
-);
+const directory = fixtureDirectory(process.env.SEESPACE_BROWSER_DIRECTORY);
 const fixtures = JSON.parse(
     await readFile(`${directory}/fixtures.json`, 'utf8'),
 );
@@ -963,12 +960,7 @@ void test('unavailable navigation refresh and detail history revalidate without 
     const resultsTitle = 'Houses and land for rent or sale';
     const resultsDescription =
         'Find your next space. Browse houses and land by city and area.';
-    const { execFileSync } = await import('node:child_process');
-    const php = process.env.SEESPACE_BROWSER_PHP;
-    assert.ok(
-        php?.startsWith('/workspace/'),
-        'Supply the isolated PHP fixture runner.',
-    );
+
     for (const [index, state, width] of [
         [0, 'withdrawn_at', 1440],
         [1, 'suspended_at', 360],
@@ -987,11 +979,7 @@ void test('unavailable navigation refresh and detail history revalidate without 
         );
         await evaluate('document.querySelector(".detail-heading a").click()');
         await assertHead('/listings', resultsTitle, resultsDescription);
-        execFileSync(
-            php,
-            ['tests/Browser/mark-unavailable.php', fixture.reference, state],
-            { cwd: process.cwd(), stdio: 'pipe' },
-        );
+        markUnavailable(directory, fixture.reference, state);
         await evaluate(
             'window.__detailHistoryOldDocument = true; history.back()',
         );
@@ -1061,7 +1049,6 @@ void test('unavailable navigation refresh and detail history revalidate without 
 });
 
 void test('a stale result link navigates to the neutral unavailable page and clears its head', async () => {
-    const { execFileSync } = await import('node:child_process');
     const fixture = fixtures.matrix[2];
     const query = new URLSearchParams({
         purpose: 'sale',
@@ -1072,15 +1059,7 @@ void test('a stale result link navigates to the neutral unavailable page and cle
     await waitFor(
         `!!document.querySelector('a[href="/listings/${fixture.reference}"]')`,
     );
-    execFileSync(
-        process.env.SEESPACE_BROWSER_PHP,
-        [
-            'tests/Browser/mark-unavailable.php',
-            fixture.reference,
-            'withdrawn_at',
-        ],
-        { cwd: process.cwd(), stdio: 'pipe' },
-    );
+    markUnavailable(directory, fixture.reference, 'withdrawn_at');
     await evaluate(
         `document.querySelector('a[href="/listings/${fixture.reference}"]').click()`,
     );

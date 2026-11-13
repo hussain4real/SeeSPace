@@ -1,5 +1,11 @@
 # SeeSpace implementation plan
 
+## Corrected public-contract candidate for re-review · 13 November 2026
+
+Independent review held `a2e24966` for SSR initialization and a cloud-only browser-runner path check. [Bounded corrections and executed evidence](SeeSpace-M3-Review-Corrections-2026-11-13.md) now cover browser-only history initialization, validated portable fixture execution and the separately identified pre-existing request URL resolver lifetime. **324 full tests / 5,084 assertions; 173 marketplace / 4,432; 10 browser regressions on both cloud and path-with-spaces runners; actual generated SSR startup and eight initial page renders passed.** Native Herd/macOS remains for the local reviewer; Linux path compatibility is not a native Mac claim.
+
+The replacement private manifest identifies the exact head and patches from frozen `530f3b9` and held `a2e24966`. No policy gate, live workflow, normal-data migration, integration or publication is implied. **Independent re-review before integration.** Earlier candidate evidence below remains historical.
+
 ## Public-contract candidate returned for review · 13 November 2026
 
 The bounded approved-name, neutral unavailable and same-property rent/sale slice is implemented from frozen `530f3b9f95279fff2d72a2f4574334114438a0ad`. [Implementation, executed checks and limits](SeeSpace-M3-Public-Contracts-2026-11-13.md) records **314 full tests / 4,788 assertions**, **163 marketplace tests / 4,136 assertions**, **10 browser regressions**, disposable SQLite fresh/upgrade/rollback preservation and passed types/build/Pint/PHPStan. Full frontend formatting still flags two pre-existing reports; application/browser scoped checks and all lint pass. The private manifest identifies the exact candidate head.

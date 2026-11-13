@@ -1,5 +1,15 @@
 # M3 readiness and ownership handoff
 
+## Reviewed public contracts integrated locally · 13 November 2026
+
+Corrected candidate `43320b97e05993d812d379ac940f4f3bc1ab0d76` is integrated by fast-forward cherry-pick on `feat/m3-public-contracts-local`; original `feat/m3-approved-pricing-local` remains at `530f3b9f95279fff2d72a2f4574334114438a0ad`. Prior review branches and generated assets are preserved. The [plan checkpoint](SeeSpace-Implementation-Plan-2026-11-12.md) records exact review provenance, migration SQL/safety, checks and actual-site observations. Cloud remains idle; no publication, merge commit or deployment.
+
+The single nullable publisher-column migration ran successfully on normal local SQLite only after a verified private consistent backup, complete row-value/count comparison and private-copy rehearsal. All old values across 18 tables were preserved; only two null columns and the ninth migration record were added; integrity/FKs passed. No rollback/reset/seed/real account operation or settings change. Backups stay private outside Git/handoffs. Normal inventory/account domain tables remain empty.
+
+Post-integration reruns: **173 marketplace / 4,432 assertions; 324 full / 5,084; client/SSR builds; TypeScript; actual generated SSR startup and eight disposable Laravel renders passed**. Exact-source prior independent review also passed ten unchanged native-Herd browser regressions and PHPStan/scoped frontend checks; those are not claimed as reruns here. Actual desktop/360px `seespace.test` homepage, keyboard search/focus/status, Back draft, Buy/reset, unavailable refresh/recovery/metadata and home navigation were verified with empty inventory. Normal-site SSR output was not observed; existing localhost canonical origin and HMR warning remain unchanged.
+
+Only the integrated application scope and bounded migration are complete. Full M3 acceptance, name-management authority/change/revocation/history, sibling availability propagation, retention/audit/media, account/personal-team recovery/closure and operational restoration remain gated. No new policy default. SQLite development/test default and production database deferral remain. Historical “not integrated/migration pending” statements below are superseded for this exact local checkpoint.
+
 ## Corrected public-contract candidate for re-review · 13 November 2026
 
 Independent review held `a2e24966` for SSR initialization and a cloud-only browser-runner path check. [Bounded corrections and executed evidence](SeeSpace-M3-Review-Corrections-2026-11-13.md) now cover browser-only history initialization, validated portable fixture execution and the separately identified pre-existing request URL resolver lifetime. **324 full tests / 5,084 assertions; 173 marketplace / 4,432; 10 browser regressions on both cloud and path-with-spaces runners; actual generated SSR startup and eight initial page renders passed.** Native Herd/macOS remains for the local reviewer; Linux path compatibility is not a native Mac claim.

@@ -1,5 +1,19 @@
 # SeeSpace progress and decisions
 
+## Approved identity, unavailable response and separate listings · 13 November 2026
+
+Source: Aminu explicitly answered **“Yes”** to the three defaults below, relayed by coordinator thread `01a1a77a-6f67-7714-98c1-610ab2606021` on **13 November 2026**. These are approvals to implement, not implementation or M3 acceptance evidence. This dated block supersedes older statements that these three choices remain undecided; historical checkpoints below retain their original evidence.
+
+| Decision                | Exact approved default                                            | Preserved boundary                                                                                                                                                                             |
+| ----------------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D07 public identity     | **Show publisher's approved display name.**                       | Never substitute an unapproved account name, contact or precise location. Name approval/moderation permissions have not been assigned.                                                         |
+| D05 / FR005 unavailable | **Generic “listing unavailable” page without old price/contact.** | Unknown, protected and unavailable references must not reveal existence, former content or private state. No retention/erasure policy is implied.                                              |
+| D02 asset/listing       | **Allow separate rent and sale listings for the same property.**  | Each individual listing retains one active purpose; approved individual-publisher and explicit revocable mandate permissions remain required. No asset-level rent/sale exclusivity constraint. |
+
+SQLite development/test default, production database deferral, NGN sale totals/monthly or yearly rent, city/area-only public location, immutable approved revisions, immediate withdrawal/suspension, sole-owner safeguards and accepted Open Courtyard/accessibility behavior remain unchanged. Do not infer cross-listing withdrawal/availability propagation, destructive closure, retention or new operator powers from these approvals.
+
+Documentation-only preparation from `093f6556d76975b570819248e5d770179dd20235`; the refreshed private manifest records the frozen commit/tree. [Bounded implementation and tests](SeeSpace-M3-Readiness-2026-11-12.md) belong to the existing sole cloud writer when resumed by the coordinator. Local writes pause after delivery and independent review precedes integration. Application checks below are historical, not rerun for packaging. No data/settings changes or publication.
+
 ## Search focus/status correction · 12 November 2026
 
 Aminu authorized the bounded fix from the recovery/a11y checkpoint. Added persistent public-layout feedback tied to explicit foreground search/link visit IDs, focusable results heading and concise safe status; history/initial/background navigation stays quiet. Late results-form edits retain their draft/focus. Native keyboard timing was reproduced, fixed and covered; touch, interrupted visits, repeated/empty searches and Back/Forward passed. [Evidence report](SeeSpace-M3-Search-Accessibility-2026-11-12.md): **7 browser regressions; 58 public tests / 1,110 assertions; scoped format, all frontend lint, types/build passed**. Actual site empty search/reset/Back checked. Repository-wide format still reports two pre-existing report files; no full PHP or screen-reader rerun claimed. No backend/database/policy/settings changes or publication; cloud idle, M3 acceptance pending.

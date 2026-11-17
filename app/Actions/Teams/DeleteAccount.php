@@ -2,6 +2,7 @@
 
 namespace App\Actions\Teams;
 
+use App\Actions\Marketplace\PublisherNames;
 use App\Enums\TeamRole;
 use App\Models\Team;
 use App\Models\User;
@@ -39,6 +40,8 @@ class DeleteAccount
                         : __('You are the only owner of ":name". Transfer ownership or explicitly close this team in Team settings before deleting your account. Ownership transfer is not yet available here.', ['name' => $team->name]),
                 ]);
             }
+
+            app(PublisherNames::class)->close($user);
 
             $user->delete();
         });

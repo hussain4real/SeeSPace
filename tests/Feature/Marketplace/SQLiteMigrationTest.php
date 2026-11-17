@@ -55,11 +55,11 @@ test('SQLite fresh setup and scaffold upgrade preserve records across marketplac
         expect(DB::connection($connection)->select('PRAGMA foreign_key_check'))->toBe([]);
         expect(DB::connection($connection)->selectOne('PRAGMA integrity_check')->integrity_check)->toBe('ok');
 
-        expect(Artisan::call('migrate:rollback', [...$arguments, '--path' => [$marketplaceMigration, 'database/migrations/2026_11_13_030650_add_approved_display_name_to_publishers_table.php'], '--step' => 2]))->toBe(0);
+        expect(Artisan::call('migrate:rollback', [...$arguments, '--path' => [$marketplaceMigration, 'database/migrations/2026_11_13_030650_add_approved_display_name_to_publishers_table.php', 'database/migrations/2026_11_17_180647_create_publisher_name_workflow_tables.php'], '--step' => 3]))->toBe(0);
         expect(DB::connection($connection)->getSchemaBuilder()->hasTable('listings'))->toBeFalse();
         expect(scaffoldRows($connection))->toEqual($before);
         expect(Artisan::call('migrate', $arguments))->toBe(0);
-        foreach (['publishers', 'property_assets', 'agent_mandates', 'listings', 'listing_revisions'] as $table) {
+        foreach (['publishers', 'property_assets', 'agent_mandates', 'listings', 'listing_revisions', 'publisher_name_reviewers', 'publisher_name_requests', 'publisher_audit_events'] as $table) {
             expect(DB::connection($connection)->table($table)->count())->toBe(0);
         }
         expect(scaffoldRows($connection))->toEqual($before);

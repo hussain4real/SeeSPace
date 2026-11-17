@@ -2,6 +2,7 @@
 import { Form, Head, usePage } from '@inertiajs/vue3';
 import { Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
+import PublisherNameController from '@/actions/App/Http/Controllers/Marketplace/PublisherNameController';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import DeleteUser from '@/components/DeleteUser.vue';
 import Heading from '@/components/Heading.vue';
@@ -100,6 +101,13 @@ const user = computed(() => page.props.auth.user);
             </div>
         </Form>
     </div>
+
+    <Link
+        v-if="page.props.canManagePublisherName"
+        :href="PublisherNameController.show()"
+        class="text-primary underline underline-offset-4"
+        >Manage publisher display name</Link
+    >
 
     <DeleteUser />
 </template>

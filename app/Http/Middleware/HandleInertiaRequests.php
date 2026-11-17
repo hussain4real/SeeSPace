@@ -23,7 +23,7 @@ class HandleInertiaRequests extends Middleware
         Inertia::resolveUrlUsing();
 
         $response = parent::handle($request, $next);
-        if ($request->routeIs('home', 'marketplace.*')) {
+        if ($request->routeIs('home', 'marketplace.*', 'publisher.*')) {
             $response->headers->set('Cache-Control', 'no-store');
         }
 

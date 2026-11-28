@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\TeamRole;
+use App\Http\Requests\Teams\DeleteTeamRequest;
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
@@ -411,4 +412,58 @@ test('guests cannot access teams', function () {
     $response = $this->get(route('teams.index'));
 
     $response->assertRedirect(route('login'));
+});
+
+test('team closure rechecks authority after initial request authorization', function () {
+    $user = User::factory()->create();
+    $other = User::factory()->create();
+    $team = Team::factory()->create();
+    $team->members()->attach($user, ['role' => 'owner']);
+    $team->members()->attach($other, ['role' => 'owner']);
+    $changed = false;
+    Gate::after(function ($actor, string $ability, $result) use ($team, $user, &$changed) {
+        if ($ability === 'delete' && $result && ! $changed) {
+            $changed = true;
+            $team->memberships()->where('user_id', $user->id)->update(['role' => 'member']);
+        }
+    });
+
+    $this->actingAs($user)->delete(route('teams.destroy', $team), ['name' => $team->name])->assertForbidden();
+
+    $this->assertNotSoftDeleted($team);
+    $this->assertDatabaseHas('team_members', ['team_id' => $team->id, 'user_id' => $other->id, 'role' => 'owner']);
+});
+
+test('team closure checks the current name after a rename following request validation', function () {
+    $user = User::factory()->create();
+    $team = Team::factory()->create(['name' => 'Original']);
+    $team->members()->attach($user, ['role' => 'owner']);
+    $this->app->afterResolving(DeleteTeamRequest::class, function () use ($team) {
+        $team->update(['name' => 'Renamed']);
+    });
+
+    $this->actingAs($user)->delete(route('teams.destroy', $team), ['name' => 'Original'])->assertSessionHasErrors('name');
+
+    $this->assertNotSoftDeleted($team);
+});
+
+test('team closure rejects newly discovered members without partial closure', function () {
+    $owner = User::factory()->create();
+    $newMember = User::factory()->create();
+    $team = Team::factory()->create();
+    $team->members()->attach($owner, ['role' => 'owner']);
+    $this->app->afterResolving(DeleteTeamRequest::class, function () use ($team, $newMember) {
+        $joined = false;
+        User::retrieved(function () use ($team, $newMember, &$joined): void {
+            if (! $joined) {
+                $joined = true;
+                $team->members()->attach($newMember, ['role' => 'member']);
+            }
+        });
+    });
+
+    $this->actingAs($owner)->delete(route('teams.destroy', $team), ['name' => $team->name])->assertSessionHasErrors(['name' => 'Team membership changed. Please review the team and try again.']);
+
+    $this->assertNotSoftDeleted($team);
+    $this->assertDatabaseHas('team_members', ['team_id' => $team->id, 'user_id' => $owner->id, 'role' => 'owner']);
 });

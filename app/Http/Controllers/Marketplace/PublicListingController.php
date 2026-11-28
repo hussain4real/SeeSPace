@@ -8,8 +8,10 @@ use App\Http\Requests\Marketplace\DiscoveryRequest;
 use App\Http\Resources\PublicListingResource;
 use App\Models\ListingRevision;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response as InertiaResponse;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -77,6 +79,20 @@ class PublicListingController extends Controller
         Inertia::resolveUrlUsing(fn () => $listing['url']);
 
         return Inertia::render('marketplace/Show', ['listing' => $listing, 'metadata' => $metadata])->withViewData('marketplaceMetadata', $metadata);
+    }
+
+    public function cover(string $reference, string $image): BinaryFileResponse
+    {
+        $revision = ListingRevision::query()->publiclyVisible()
+            ->where('listings.public_id', $reference)->where('listing_revisions.cover_image_id', $image)->first();
+        abort_unless($revision?->hasCoverImage(), 404);
+
+        $disk = Storage::disk('local');
+        $path = 'listing-covers/'.$image;
+        $mime = $disk->mimeType($path);
+        abort_unless(in_array($mime, ['image/webp', 'image/png'], true), 404);
+
+        return response()->file($disk->path($path), ['Content-Type' => $mime, 'X-Content-Type-Options' => 'nosniff']);
     }
 
     public function sitemap(): StreamedResponse

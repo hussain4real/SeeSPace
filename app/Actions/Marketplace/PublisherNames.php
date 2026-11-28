@@ -11,7 +11,7 @@ class PublisherNames
     public function request(User $actor, string $name): int
     {
         return DB::transaction(function () use ($actor, $name): int {
-            User::whereKey($actor->id)->lockForUpdate()->firstOrFail();
+            User::lockForWrite($actor->id);
             $publisher = Publisher::approved()->where('user_id', $actor->id)->lockForUpdate()->firstOrFail();
             DB::table('publisher_name_requests')->where('publisher_id', $publisher->id)->where('status', 'pending')->update(['status' => 'superseded', 'decided_at' => now()]);
             $id = DB::table('publisher_name_requests')->insertGetId(['publisher_id' => $publisher->id, 'proposed_name' => $name, 'status' => 'pending', 'created_at' => now()]);
@@ -21,11 +21,12 @@ class PublisherNames
         });
     }
 
-    public function review(User $actor, int $publisherId, int $requestId, string $decision): void
+    public function review(User $actor, int $publisherId, int $requestId, string $decision): bool
     {
         abort_unless(in_array($decision, ['approve', 'reject'], true), 422);
-        DB::transaction(function () use ($actor, $publisherId, $requestId, $decision): void {
-            User::whereKey($actor->id)->lockForUpdate()->firstOrFail();
+
+        return DB::transaction(function () use ($actor, $publisherId, $requestId, $decision): bool {
+            User::lockForWrite($actor->id);
             $publisher = Publisher::approved()->whereKey($publisherId)->lockForUpdate()->firstOrFail();
             abort_if($publisher->user_id === $actor->id, 404);
             // Fail closed: no provisioning endpoint, default grant, or team-role inheritance.
@@ -33,13 +34,17 @@ class PublisherNames
             abort_if($grant === null, 404);
             $request = DB::table('publisher_name_requests')->where('publisher_id', $publisherId)->where('id', $requestId)->lockForUpdate()->first();
             abort_if($request === null, 404);
-            abort_unless($request->status === 'pending', 409, 'This name request is no longer pending.');
+            if ($request->status !== 'pending') {
+                return false;
+            }
             if ($decision === 'approve') {
                 // Only this exact-request workflow bypasses the model's generic mutation guard.
                 DB::table('publishers')->where('id', $publisherId)->update(['approved_display_name' => $request->proposed_name, 'display_name_approved_at' => now()]);
             }
             DB::table('publisher_name_requests')->where('id', $requestId)->update(['status' => $decision === 'approve' ? 'approved' : 'rejected', 'decided_at' => now()]);
             $this->audit($publisherId, $actor->id, $decision === 'approve' ? 'name_approved' : 'name_rejected', $requestId);
+
+            return true;
         });
     }
 
@@ -51,8 +56,8 @@ class PublisherNames
             return;
         }
         $assets = DB::table('property_assets')->where('publisher_id', $publisher->id)->orderBy('id')->lockForUpdate()->pluck('id');
-        DB::table('listings')->whereIn('property_asset_id', $assets)->update(['withdrawn_at' => now()]);
-        DB::table('publishers')->where('id', $publisher->id)->update(['revoked_at' => now()]);
+        DB::table('listings')->whereIn('property_asset_id', $assets)->whereNull('withdrawn_at')->update(['withdrawn_at' => now()]);
+        DB::table('publishers')->where('id', $publisher->id)->whereNull('revoked_at')->update(['revoked_at' => now()]);
         DB::table('publisher_name_requests')->where('publisher_id', $publisher->id)->where('status', 'pending')->update(['status' => 'cancelled', 'decided_at' => now()]);
         $this->audit($publisher->id, $actor->id, 'account_closed');
     }

@@ -56,7 +56,11 @@ export function runFixture(
     executable = process.env.SEESPACE_BROWSER_PHP,
 ) {
     assert.ok(
-        ['mark-unavailable.php', 'ssr-responses.php'].includes(script),
+        [
+            'mark-unavailable.php',
+            'name-review-fixture.php',
+            'ssr-responses.php',
+        ].includes(script),
         'Only fixed fixture helpers may run.',
     );
     return execFileSync(
@@ -82,7 +86,8 @@ export function markUnavailable(directory, reference, state) {
         readFileSync(`${resolved}/fixtures.json`, 'utf8'),
     );
     assert.ok(
-        fixtures.matrix.some((fixture) => fixture.reference === reference),
+        fixtures.matrix.some((fixture) => fixture.reference === reference) ||
+            fixtures.year === reference,
         'Use only a known disposable fixture reference.',
     );
     assert.ok(

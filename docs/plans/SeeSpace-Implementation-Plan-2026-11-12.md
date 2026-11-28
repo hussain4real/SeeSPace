@@ -205,14 +205,14 @@ Historical handoff ownership (superseded by the local checkpoint above): existin
 - Current runtime check: `herd php --version` reports PHP **8.6.0RC5**. Use Herd's project-aware commands, not the older global CLI observation below. Installed direct packages include Laravel **13.42.0**, Inertia Laravel **3.7.0**, Fortify **1.42.0** and Wayfinder **0.1.23**. No runtime or dependencies changed.
 - The current Codex catalog contains the SeeSpace project and this active design session. Cloud setup was reported validated in the assignment; this task did not rerun cloud setup or historical tests. Older catalog/setup paragraphs below describe their earlier inspection checkpoint.
 
-| Milestone | Current status                                                         | Evidence / gate                                                                                                      |
-| --------- | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| M0        | In progress                                                            | Source/runtime/scaffold inspection done; full authority matrix and public-prop contracts remain future baseline work |
-| M1        | Selected on 12 November 2026                                           | Aminu chose A / Open Courtyard                                                                                       |
-| M2        | Accepted · 12 November 2026                                            | Six refinements and prototype accepted by Aminu; implementation `24395a5`                                            |
-| M3        | Pricing/ownership correction integrated locally; M3 acceptance pending | Corrected head 80926db reviewed; current-head local MySQL/full/browser evidence above; broader gates remain          |
-| M4–M6     | Not started                                                            | Retain existing milestone dependencies and gates                                                                     |
-| M7        | Not started                                                            | Separate later authorization                                                                                         |
+| Milestone | Current status                      | Evidence / gate                                                                                                                                                               |
+| --------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M0        | In progress                         | Source/runtime/scaffold inspection done; full authority matrix and public-prop contracts remain future baseline work                                                          |
+| M1        | Selected on 12 November 2026        | Aminu chose A / Open Courtyard                                                                                                                                                |
+| M2        | Accepted · 12 November 2026         | Six refinements and prototype accepted by Aminu; implementation `24395a5`                                                                                                     |
+| M3        | Accepted locally · 28 November 2026 | Aminu approved the independently reviewed candidate. [Acceptance evidence](SeeSpace-Progress-2026-11-12.md#m3-independent-review-and-technical-acceptance--28-november-2026). |
+| M4–M6     | Not started                         | Retain existing milestone dependencies and gates                                                                                                                              |
+| M7        | Not started                         | Separate later authorization                                                                                                                                                  |
 
 The unchanged source BRS and design brief retain historical Claude workflow wording. Codex-only work in this existing scaffold takes precedence; proposed business rules and open decisions remain proposed/open. Phase 1 visual exploration must not be counted as BRS P1 marketplace completion.
 

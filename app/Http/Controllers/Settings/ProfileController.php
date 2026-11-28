@@ -21,10 +21,12 @@ class ProfileController extends Controller
      */
     public function edit(Request $request): Response
     {
+        $user = $request->user();
+
         return Inertia::render('settings/Profile', [
-            'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
+            'mustVerifyEmail' => $user instanceof MustVerifyEmail,
             'status' => $request->session()->get('status'),
-            'canManagePublisherName' => Publisher::approved()->where('user_id', $request->user()->id)->exists(),
+            'canManagePublisherName' => $user->hasVerifiedEmail() && Publisher::approved()->where('user_id', $user->id)->exists(),
         ]);
     }
 

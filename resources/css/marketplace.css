@@ -168,6 +168,18 @@
     padding: 20px;
     border-radius: 8px 8px 0 0;
 }
+.marketplace .public-media,
+.marketplace .detail-media {
+    position: relative;
+    overflow: hidden;
+}
+.marketplace .listing-cover {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
 .marketplace .media-house {
     background: linear-gradient(145deg, #edf5ed, #d9e9dd);
 }
@@ -175,6 +187,9 @@
     background: linear-gradient(145deg, #f3f4e3, #e1e8c5);
 }
 .marketplace .listing-purpose {
+    position: relative;
+    z-index: 1;
+    background-color: var(--paper);
     display: inline-flex;
     border: 1px solid #82998b;
     border-radius: 4px;

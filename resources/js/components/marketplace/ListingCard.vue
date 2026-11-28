@@ -2,6 +2,7 @@
 import { Link } from '@inertiajs/vue3';
 import { ImageOff } from '@lucide/vue';
 import type { PublicListing } from '@/types/marketplace';
+import ListingCover from './ListingCover.vue';
 import ListingLink from './ListingLink.vue';
 defineProps<{ listing: PublicListing }>();
 </script>
@@ -15,11 +16,16 @@ defineProps<{ listing: PublicListing }>();
                 >{{ listing.category === 'house' ? 'House' : 'Land' }} for
                 {{ listing.purpose === 'sale' ? 'sale' : 'rent' }}</span
             >
-            <div class="media-unavailable">
-                <ImageOff :size="24" aria-hidden="true" /><span
-                    >Photos not available</span
-                >
-            </div>
+            <ListingCover
+                :key="listing.media[0]?.url"
+                :image="listing.media[0]"
+                decorative
+            >
+                <div class="media-unavailable">
+                    <ImageOff :size="24" aria-hidden="true" />
+                    <span>Photos not available</span>
+                </div>
+            </ListingCover>
         </div>
         <div class="public-card-content">
             <p class="public-price">

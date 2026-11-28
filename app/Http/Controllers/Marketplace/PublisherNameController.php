@@ -58,7 +58,14 @@ class PublisherNameController extends Controller
     public function review(ReviewPublisherNameRequest $request, int $publisher, int $nameRequest, PublisherNames $names): JsonResponse|RedirectResponse
     {
         $validated = $request->validated();
-        $names->review($request->user(), $publisher, $nameRequest, $validated['decision']);
+        if (! $names->review($request->user(), $publisher, $nameRequest, $validated['decision'])) {
+            if ($request->wantsJson()) {
+                return response()->json(['message' => 'This name request is no longer pending.'], 409);
+            }
+
+            return to_route('publisher.display-name.review', $publisher)
+                ->withErrors(['decision' => __('This request has changed. Review the current proposal before deciding.')]);
+        }
 
         return $request->wantsJson() ? response()->json(['reviewed' => true]) : to_route('publisher.display-name.review', $publisher);
     }

@@ -43,6 +43,7 @@ class ListingRevisionRequest extends FormRequest
             'publisher_id' => ['prohibited'], 'property_asset_id' => ['prohibited'],
             'approved_at' => ['prohibited'], 'public_revision_id' => ['prohibited'],
             'category' => ['prohibited'], 'media' => ['prohibited'],
+            'cover_image_id' => ['prohibited'], 'cover_image_alt' => ['prohibited'],
         ];
     }
 

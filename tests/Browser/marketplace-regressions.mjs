@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { after, before, test } from 'node:test';
-import { fixtureDirectory, markUnavailable } from './fixture-runner.mjs';
+import {
+    fixtureDirectory,
+    markUnavailable,
+    runFixture,
+} from './fixture-runner.mjs';
 
 // Uses existing Chromium/CDP and Node built-ins; no browser dependency is installed.
 const origin = process.env.SEESPACE_BROWSER_URL ?? 'http://127.0.0.1:8098';
@@ -52,7 +56,12 @@ async function waitFor(expression) {
         if (await evaluate(expression)) return;
         await new Promise((resolve) => setTimeout(resolve, 50));
     }
-    throw new Error(`Browser condition not reached: ${expression}`);
+    const page = await evaluate(
+        '({ url: location.pathname + location.search, heading: document.querySelector("h1")?.textContent, navigation: performance.getEntriesByType("navigation")[0]?.type, invalidFields: [...document.querySelectorAll("form :invalid")].map(field => field.name) })',
+    );
+    throw new Error(
+        `Browser condition not reached: ${expression}\n${JSON.stringify(page)}`,
+    );
 }
 async function load(path) {
     await evaluate('window.__previousTestDocument = true');
@@ -557,7 +566,6 @@ void test('all four persisted category and purpose journeys retain their own det
                 fixture.area,
                 `NGN ${fixture.amount}`,
                 `${fixture.size} square metres`,
-                'Photos not available',
             ])
                 assert.ok(
                     card.includes(text),
@@ -576,15 +584,28 @@ void test('all four persisted category and purpose journeys retain their own det
                 assert.ok(card.includes(`${fixture.bedrooms} beds`));
                 assert.ok(card.includes(`${fixture.bathrooms} baths`));
             }
-            assert.equal(
-                await evaluate(
-                    'document.querySelectorAll(".public-media img").length',
-                ),
-                0,
-            );
             await evaluate(
                 'document.querySelector(".public-card").scrollIntoView({block:"center"})',
             );
+            if (fixture.cover) {
+                await waitFor(
+                    'document.querySelector(".public-media img")?.naturalWidth > 0',
+                );
+                assert.deepEqual(
+                    await evaluate(
+                        '(() => { const image = document.querySelector(".public-media img"); return [image.getAttribute("src"), image.alt]; })()',
+                    ),
+                    [fixture.cover, ''],
+                );
+            } else {
+                assert.ok(card.includes('Photos not available'));
+                assert.equal(
+                    await evaluate(
+                        'document.querySelectorAll(".public-media img").length',
+                    ),
+                    0,
+                );
+            }
             await screenshot(
                 `matrix-${fixture.category}-${fixture.purpose}-${width}-results`,
             );
@@ -630,17 +651,29 @@ void test('all four persisted category and purpose journeys retain their own det
             );
             if (fixture.purpose === 'sale')
                 assert.doesNotMatch(details.text, /Per month|Per year/);
-            assert.equal(
-                await evaluate(
-                    'document.querySelectorAll(".detail-media img").length',
-                ),
-                0,
-            );
-            assert.ok(
-                await evaluate(
-                    'document.querySelector(".detail-media").textContent.includes("Photos not available")',
-                ),
-            );
+            if (fixture.cover) {
+                await waitFor(
+                    'document.querySelector(".detail-media img")?.naturalWidth > 0',
+                );
+                assert.deepEqual(
+                    await evaluate(
+                        '(() => { const image = document.querySelector(".detail-media img"); return [image.getAttribute("src"), image.alt]; })()',
+                    ),
+                    [fixture.cover, fixture.cover_alt],
+                );
+            } else {
+                assert.equal(
+                    await evaluate(
+                        'document.querySelectorAll(".detail-media img").length',
+                    ),
+                    0,
+                );
+                assert.ok(
+                    await evaluate(
+                        'document.querySelector(".detail-media").textContent.includes("Photos not available")',
+                    ),
+                );
+            }
             await screenshot(
                 `matrix-${fixture.category}-${fixture.purpose}-${width}-detail`,
             );
@@ -1092,4 +1125,137 @@ void test('a stale result link navigates to the neutral unavailable page and cle
         neutralUnavailableUrl: '/listings/unavailable',
         head: await head(),
     });
+});
+
+void test('cross-document Back prefers a fresh unavailable response over an old detail snapshot', async () => {
+    const path = `/listings/${fixtures.year}`;
+    await load(path);
+    await waitFor(
+        'document.querySelector("h1")?.textContent === "Browser Yearly House"',
+    );
+    await load('/login');
+    markUnavailable(directory, fixtures.year, 'suspended_at');
+
+    await evaluate('history.back()');
+
+    await waitFor(
+        `location.pathname.startsWith('/listings/') && document.querySelector('h1')?.textContent === 'Listing unavailable'`,
+    );
+    assert.equal(
+        await evaluate('performance.getEntriesByType("navigation")[0].type'),
+        'back_forward',
+    );
+    assert.equal(
+        await evaluate(
+            'document.body.innerText.includes("Browser Yearly House")',
+        ),
+        false,
+    );
+    assert.deepEqual((await head()).robots, ['noindex']);
+});
+
+void test('Back refreshes discovery inventory without discarding the URL filters or unsubmitted edits', async () => {
+    const fixture = fixtures.matrix[3];
+    const query = new URLSearchParams({
+        purpose: fixture.purpose,
+        category: fixture.category,
+        city: fixture.city,
+    });
+    const results = `/listings?${query}`;
+    const link = `a[href="/listings/${fixture.reference}"]`;
+    await load(results);
+    await waitFor(`!!document.querySelector(${JSON.stringify(link)})`);
+    await setField('city', 'Unsubmitted city draft');
+    await evaluate(`document.querySelector(${JSON.stringify(link)}).click()`);
+    await waitFor(
+        `document.querySelector('h1')?.textContent === ${JSON.stringify(fixture.title)}`,
+    );
+    markUnavailable(directory, fixture.reference, 'withdrawn_at');
+
+    await call('Network.enable');
+    await call('Network.emulateNetworkConditions', {
+        offline: true,
+        latency: 0,
+        downloadThroughput: 0,
+        uploadThroughput: 0,
+    });
+    try {
+        await evaluate('history.back()');
+        await waitFor(
+            'document.querySelector("[role=status]")?.textContent.includes("Couldn’t refresh listings.") || document.body.innerText.includes("Couldn’t refresh listings.")',
+        );
+        assert.equal(
+            await evaluate(`!!document.querySelector(${JSON.stringify(link)})`),
+            false,
+        );
+    } finally {
+        await call('Network.emulateNetworkConditions', {
+            offline: false,
+            latency: 0,
+            downloadThroughput: -1,
+            uploadThroughput: -1,
+        });
+    }
+    await evaluate(
+        '[...document.querySelectorAll("button")].find(button => button.textContent.trim() === "Try again").click()',
+    );
+
+    await waitFor(
+        `location.pathname === '/listings' && new URLSearchParams(location.search).toString() === ${JSON.stringify(query.toString())} && document.body.innerText.includes('No spaces found') && !document.querySelector(${JSON.stringify(link)})`,
+    );
+    assert.equal((await formValues()).city, 'Unsubmitted city draft');
+    assert.equal((await fetch(origin + fixture.cover)).status, 404);
+});
+
+void test('stale name reviews recover inline and Back rechecks revoked reviewer access', async () => {
+    const fixture = fixtures.name_review;
+    const path = `/publisher/${fixture.publisher}/display-name/review`;
+    await load('/login');
+    await setField('email', fixture.email);
+    await setField('password', 'password');
+    await evaluate(
+        'document.querySelector("[data-test=login-button]").click()',
+    );
+    await waitFor('location.pathname !== "/login"');
+    await load(path);
+    await waitFor(
+        `document.body.innerText.includes(${JSON.stringify(fixture.original)})`,
+    );
+    runFixture('name-review-fixture.php', ['supersede'], directory);
+
+    await evaluate(
+        '[...document.querySelectorAll("button")].find(button => button.textContent.includes("Approve this exact name")).click()',
+    );
+
+    await waitFor(
+        `document.body.innerText.includes("Review the current proposal before deciding") && document.body.innerText.includes(${JSON.stringify(fixture.replacement)})`,
+    );
+    assert.equal(
+        await evaluate(
+            `document.body.innerText.includes(${JSON.stringify(fixture.original)})`,
+        ),
+        false,
+    );
+    const alternatePath = `/publisher/${fixture.publisher}/display%2Dname/review/`;
+    await load(alternatePath);
+    await waitFor(
+        `document.body.innerText.includes(${JSON.stringify(fixture.replacement)})`,
+    );
+    await evaluate(
+        '[...document.querySelectorAll("a")].find(link => link.textContent.includes("Back to profile settings")).click()',
+    );
+    await waitFor('location.pathname === "/settings/profile"');
+    runFixture('name-review-fixture.php', ['revoke'], directory);
+
+    await evaluate('window.__oldReviewDocument = true; history.back()');
+
+    await waitFor(
+        `location.pathname === ${JSON.stringify(alternatePath)} && !window.__oldReviewDocument && document.body.innerText.includes('Not found.')`,
+    );
+    assert.equal(
+        await evaluate(
+            'document.body.innerText.includes("PRIVATE UPDATED BROWSER PROPOSAL")',
+        ),
+        false,
+    );
 });

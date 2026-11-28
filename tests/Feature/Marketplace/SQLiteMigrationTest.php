@@ -27,6 +27,8 @@ test('SQLite fresh setup and scaffold upgrade preserve records across marketplac
         'database' => $database, 'url' => null, 'foreign_key_constraints' => true,
     ])]);
     $marketplaceMigration = 'database/migrations/2026_11_12_124017_create_marketplace_foundation_tables.php';
+    $workflowMigration = 'database/migrations/2026_11_17_180647_create_publisher_name_workflow_tables.php';
+    $coverMigration = 'database/migrations/2026_11_28_131606_add_cover_image_to_listing_revisions_table.php';
     $paths = $upgrade ? array_values(array_filter(glob(database_path('migrations/*.php')), fn (string $path) => basename($path) < basename($marketplaceMigration))) : [database_path('migrations')];
     $arguments = ['--database' => $connection, '--force' => true, '--no-interaction' => true];
     $originalConnection = DB::getDefaultConnection();
@@ -55,7 +57,36 @@ test('SQLite fresh setup and scaffold upgrade preserve records across marketplac
         expect(DB::connection($connection)->select('PRAGMA foreign_key_check'))->toBe([]);
         expect(DB::connection($connection)->selectOne('PRAGMA integrity_check')->integrity_check)->toBe('ok');
 
-        expect(Artisan::call('migrate:rollback', [...$arguments, '--path' => [$marketplaceMigration, 'database/migrations/2026_11_13_030650_add_approved_display_name_to_publishers_table.php', 'database/migrations/2026_11_17_180647_create_publisher_name_workflow_tables.php'], '--step' => 3]))->toBe(0);
+        if ($upgrade) {
+            $rehearsal = DB::connection($connection);
+            expect(Artisan::call('migrate:rollback', [...$arguments, '--path' => [$workflowMigration, $coverMigration], '--step' => 2]))->toBe(0);
+            $priorRevision = $rehearsal->table('listing_revisions')->sole();
+            $priorPublisher = $rehearsal->table('publishers')->sole();
+            expect(Artisan::call('migrate', [...$arguments, '--path' => [$workflowMigration]]))->toBe(0);
+            expect($rehearsal->table('listing_revisions')->sole())->toEqual($priorRevision);
+            expect($rehearsal->table('publishers')->sole())->toEqual($priorPublisher);
+            $requestId = $rehearsal->table('publisher_name_requests')->insertGetId([
+                'publisher_id' => $publisher->id, 'proposed_name' => 'Disposable pending name', 'created_at' => now(),
+            ]);
+            $rehearsal->table('publisher_name_reviewers')->insert(['publisher_id' => $publisher->id, 'user_id' => $member->id]);
+            $rehearsal->table('publisher_audit_events')->insert([
+                'publisher_id' => $publisher->id, 'actor_id' => $owner->id, 'event' => 'name_requested', 'name_request_id' => $requestId, 'created_at' => now(),
+            ]);
+            $nameTables = ['publisher_name_requests', 'publisher_name_reviewers', 'publisher_audit_events'];
+            $nameRows = fn () => array_map(fn (string $table) => $rehearsal->table($table)->sole(), $nameTables);
+            $priorNames = $nameRows();
+
+            expect(Artisan::call('migrate', [...$arguments, '--path' => [$coverMigration]]))->toBe(0);
+            expect($rehearsal->table('listing_revisions')->first(array_keys((array) $priorRevision)))->toEqual($priorRevision);
+            expect($rehearsal->table('listing_revisions')->sole()->cover_image_id)->toBeNull();
+            expect($nameRows())->toEqual($priorNames);
+            expect(Artisan::call('migrate:rollback', [...$arguments, '--path' => [$coverMigration], '--step' => 1]))->toBe(0);
+            expect($rehearsal->table('listing_revisions')->sole())->toEqual($priorRevision);
+            expect($nameRows())->toEqual($priorNames);
+            expect(Artisan::call('migrate', [...$arguments, '--path' => [$coverMigration]]))->toBe(0);
+        }
+
+        expect(Artisan::call('migrate:rollback', [...$arguments, '--path' => [$marketplaceMigration, 'database/migrations/2026_11_13_030650_add_approved_display_name_to_publishers_table.php', $workflowMigration, $coverMigration], '--step' => 4]))->toBe(0);
         expect(DB::connection($connection)->getSchemaBuilder()->hasTable('listings'))->toBeFalse();
         expect(scaffoldRows($connection))->toEqual($before);
         expect(Artisan::call('migrate', $arguments))->toBe(0);

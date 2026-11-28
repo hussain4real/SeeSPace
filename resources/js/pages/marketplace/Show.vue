@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 import { ImageOff } from '@lucide/vue';
+import ListingCover from '@/components/marketplace/ListingCover.vue';
 import ListingLink from '@/components/marketplace/ListingLink.vue';
 import { index } from '@/routes/marketplace';
 import type { MarketplaceMetadata, PublicListing } from '@/types/marketplace';
@@ -55,9 +56,16 @@ defineProps<{ listing: PublicListing; metadata: MarketplaceMetadata }>();
         <div class="marketplace-detail">
             <div>
                 <div class="detail-media" :class="`media-${listing.category}`">
-                    <ImageOff :size="32" aria-hidden="true" />
-                    <p>Photos not available</p>
-                    <span>There are no photos to view for this listing.</span>
+                    <ListingCover
+                        :key="listing.media[0]?.url"
+                        :image="listing.media[0]"
+                    >
+                        <ImageOff :size="32" aria-hidden="true" />
+                        <p>Photos not available</p>
+                        <span
+                            >There are no photos to view for this listing.</span
+                        >
+                    </ListingCover>
                 </div>
                 <section class="detail-description">
                     <h2>About this space</h2>

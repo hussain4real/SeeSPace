@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Form, Head, Link } from '@inertiajs/vue3';
+import { Form, Head, Link, useRemember } from '@inertiajs/vue3';
 import {
     computed,
     inject,
@@ -7,10 +7,13 @@ import {
     onUnmounted,
     reactive,
     ref,
+    unref,
     watch,
 } from 'vue';
+import DiscoveryHistoryStatus from '@/components/marketplace/DiscoveryHistoryStatus.vue';
 import ListingCard from '@/components/marketplace/ListingCard.vue';
 import { preserveSearchDraftKey } from '@/composables/useMarketplaceSearchFeedback';
+import { discoveryHistoryStatus } from '@/lib/listingHistory';
 import { index } from '@/routes/marketplace';
 import type { MarketplaceMetadata, PublicListing } from '@/types/marketplace';
 const props = defineProps<{
@@ -20,6 +23,9 @@ const props = defineProps<{
     options: { currencies: string[]; rental_periods: string[] };
     metadata: MarketplaceMetadata;
 }>();
+const listings = computed(() =>
+    discoveryHistoryStatus.value === 'current' ? props.listings : [],
+);
 function editableFilters(filters: Record<string, string>) {
     return {
         purpose: filters.purpose ?? '',
@@ -35,7 +41,12 @@ function editableFilters(filters: Record<string, string>) {
         sort: filters.sort ?? 'newest',
     };
 }
-const search = reactive(editableFilters(props.filters));
+const search = unref(
+    useRemember(
+        reactive(editableFilters(props.filters)),
+        'marketplace.index.search',
+    ),
+);
 const preserveSearchDraft = inject(preserveSearchDraftKey, () => false);
 const priceComparison = computed(
     () =>
@@ -101,7 +112,7 @@ const areas = computed(() => {
             land: number;
         }
     >();
-    for (const listing of props.listings) {
+    for (const listing of listings.value) {
         const key = JSON.stringify([listing.city, listing.area]);
         const group = groups.get(key) ?? {
             city: listing.city,
@@ -347,7 +358,7 @@ function areaUrl(city: string, area: string) {
                 <p>{{ searchSummary }}</p>
             </div>
             <div class="results-tools">
-                <span class="small"
+                <span v-if="discoveryHistoryStatus === 'current'" class="small"
                     >{{ listings.length }}
                     {{ listings.length === 1 ? 'space' : 'spaces' }} on this
                     page</span
@@ -362,7 +373,8 @@ function areaUrl(city: string, area: string) {
                 </button>
             </div>
         </div>
-        <div v-if="listings.length" class="marketplace-grid">
+        <DiscoveryHistoryStatus v-if="discoveryHistoryStatus !== 'current'" />
+        <div v-else-if="listings.length" class="marketplace-grid">
             <ListingCard
                 v-for="listing in listings"
                 :key="listing.reference"
@@ -380,7 +392,11 @@ function areaUrl(city: string, area: string) {
                 >Browse all spaces</Link
             >
         </div>
-        <nav class="marketplace-pagination" aria-label="Results pages">
+        <nav
+            v-if="discoveryHistoryStatus === 'current'"
+            class="marketplace-pagination"
+            aria-label="Results pages"
+        >
             <Link
                 v-if="pagination.previous"
                 :href="pagination.previous"

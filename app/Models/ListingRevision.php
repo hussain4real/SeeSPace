@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 
 /**
  * @property int $id
@@ -30,6 +31,8 @@ use Illuminate\Support\Carbon;
  * @property string|null $size_unit
  * @property Carbon|null $approved_at
  * @property Carbon $created_at
+ * @property string|null $cover_image_id
+ * @property string|null $cover_image_alt
  * @property-read string $public_id
  * @property-read string|null $publisher_display_name
  */
@@ -54,6 +57,11 @@ class ListingRevision extends Model
     public function listing(): BelongsTo
     {
         return $this->belongsTo(Listing::class);
+    }
+
+    public function hasCoverImage(): bool
+    {
+        return Str::isUuid($this->cover_image_id ?? '') && filled($this->cover_image_alt);
     }
 
     /**

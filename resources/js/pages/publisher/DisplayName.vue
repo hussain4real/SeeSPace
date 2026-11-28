@@ -81,7 +81,7 @@ function decide(value: 'approve' | 'reject') {
                 @click="decide('reject')"
                 >Reject request</Button
             >
-            <InputError :message="decision.errors.decision" />
         </div>
+        <InputError v-if="review" :message="decision.errors.decision" />
     </section>
 </template>

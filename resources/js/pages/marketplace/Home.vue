@@ -3,7 +3,9 @@ import { Form, Head, Link, useRemember } from '@inertiajs/vue3';
 import { useMediaQuery } from '@vueuse/core';
 import { computed } from 'vue';
 import courtyard from '@/assets/prototype/courtyard-house.png';
+import DiscoveryHistoryStatus from '@/components/marketplace/DiscoveryHistoryStatus.vue';
 import ListingCard from '@/components/marketplace/ListingCard.vue';
+import { discoveryHistoryStatus } from '@/lib/listingHistory';
 import { index } from '@/routes/marketplace';
 import type { MarketplaceMetadata, PublicListing } from '@/types/marketplace';
 const props = defineProps<{
@@ -15,12 +17,15 @@ const search = useRemember(
     'marketplace.home.search',
 );
 const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
+const listings = computed(() =>
+    discoveryHistoryStatus.value === 'current' ? props.listings : [],
+);
 const areas = computed(() => {
     const groups = new Map<
         string,
         { city: string; area: string; count: number; land: number }
     >();
-    for (const listing of props.listings) {
+    for (const listing of listings.value) {
         const key = JSON.stringify([listing.city, listing.area]);
         const area = groups.get(key) ?? {
             city: listing.city,
@@ -163,7 +168,10 @@ const areas = computed(() => {
                     >Explore all spaces <span aria-hidden="true">↗</span></Link
                 >
             </div>
-            <div v-if="listings.length" class="marketplace-grid">
+            <DiscoveryHistoryStatus
+                v-if="discoveryHistoryStatus !== 'current'"
+            />
+            <div v-else-if="listings.length" class="marketplace-grid">
                 <ListingCard
                     v-for="listing in listings"
                     :key="listing.reference"

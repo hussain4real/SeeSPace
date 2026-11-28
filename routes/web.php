@@ -15,6 +15,7 @@ Route::get('/', [PublicListingController::class, 'home'])->name('home');
 
 Route::get('/listings', [PublicListingController::class, 'index'])->name('marketplace.index');
 Route::get('/listings/{reference}', [PublicListingController::class, 'show'])->name('marketplace.show');
+Route::get('/listings/{reference}/cover/{image}', [PublicListingController::class, 'cover'])->whereUuid(['reference', 'image'])->name('marketplace.cover');
 Route::get('/sitemap.xml', [PublicListingController::class, 'sitemap'])->name('marketplace.sitemap');
 
 Route::prefix('publisher')->name('publisher.')->middleware(['auth', 'verified'])->group(function (): void {

@@ -11,6 +11,8 @@ use Illuminate\Validation\ValidationException;
 
 class DeleteAccount
 {
+    public function __construct(private PublisherNames $publisherNames) {}
+
     /**
      * Membership writers lock the affected user before the team. Holding that
      * user lock stabilizes the user's team ID set, including new memberships.
@@ -19,7 +21,7 @@ class DeleteAccount
     public function handle(User $user): void
     {
         DB::transaction(function () use ($user): void {
-            $user = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+            $user = User::lockForWrite($user->id);
             $teamIds = $user->teamMemberships()->orderBy('team_id')->pluck('team_id');
             $teams = Team::whereKey($teamIds)->orderBy('id')->lockForUpdate()->get();
 
@@ -41,7 +43,7 @@ class DeleteAccount
                 ]);
             }
 
-            app(PublisherNames::class)->close($user);
+            $this->publisherNames->close($user);
 
             $user->delete();
         });

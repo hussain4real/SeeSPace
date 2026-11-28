@@ -7,6 +7,7 @@ use App\Http\Requests\Marketplace\ListingRevisionRequest;
 use App\Models\Listing;
 use App\Models\ListingRevision;
 use App\Models\PropertyAsset;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -27,6 +28,7 @@ class ListingController extends Controller
     public function store(ListingRevisionRequest $request, PropertyAsset $asset): JsonResponse
     {
         $listing = DB::transaction(function () use ($request, $asset): Listing {
+            User::lockForWrite($request->user()->id);
             $asset = PropertyAsset::query()->whereKey($asset->id)->lockForUpdate()->firstOrFail();
             Gate::authorize('update', $asset);
             $attributes = $request->revisionAttributes($asset);
@@ -44,6 +46,7 @@ class ListingController extends Controller
     public function update(ListingRevisionRequest $request, Listing $listing): JsonResponse
     {
         $revision = DB::transaction(function () use ($request, $listing): ListingRevision {
+            User::lockForWrite($request->user()->id);
             $asset = PropertyAsset::query()->whereKey($listing->property_asset_id)->lockForUpdate()->firstOrFail();
             $listing = Listing::query()->whereKey($listing->id)->lockForUpdate()->firstOrFail();
             Gate::authorize('update', $listing);

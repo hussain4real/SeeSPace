@@ -23,7 +23,10 @@ class PublicListingResource extends JsonResource
             'bedrooms' => $this->category === 'house' ? $this->bedrooms : null,
             'bathrooms' => $this->category === 'house' ? $this->bathrooms : null,
             'size' => $this->size, 'size_unit' => $this->size_unit,
-            'media' => [],
+            'media' => $this->hasCoverImage() ? [[
+                'url' => route('marketplace.cover', [$this->public_id, $this->cover_image_id], false),
+                'alt' => $this->cover_image_alt,
+            ]] : [],
             'publisher_display_name' => $this->publisher_display_name,
         ];
     }

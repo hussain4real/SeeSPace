@@ -41,6 +41,20 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasTeams, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
 
+    /** Run as the first database operation in the write transaction. */
+    public static function lockForWrite(int $userId): self
+    {
+        $user = static::query()->whereKey($userId);
+        $connection = $user->getModel()->getConnection();
+
+        if ($connection->getDriverName() === 'sqlite') {
+            // SQLite has no row locks. Acquire the writer before taking a read snapshot.
+            $user->toBase()->update(['updated_at' => $connection->raw('updated_at')]);
+        }
+
+        return $user->lockForUpdate()->firstOrFail();
+    }
+
     /**
      * Get the attributes that should be cast.
      *

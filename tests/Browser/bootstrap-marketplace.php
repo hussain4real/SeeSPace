@@ -22,6 +22,7 @@ function marketplaceBrowserApp(bool $initialize = false): Application
         }
         fclose($file);
         file_put_contents($directory.'/.env', '');
+        mkdir($directory.'/sessions', 0700);
     } elseif (! is_file($database) || ! is_file($directory.'/fixtures.json')) {
         throw new RuntimeException('Seed this disposable browser database first.');
     }
@@ -30,7 +31,7 @@ function marketplaceBrowserApp(bool $initialize = false): Application
         'APP_KEY' => 'base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=',
         'APP_CONFIG_CACHE' => $directory.'/unused-config.php',
         'DB_CONNECTION' => 'sqlite', 'DB_DATABASE' => $database, 'DB_URL' => '',
-        'MAIL_MAILER' => 'array', 'CACHE_STORE' => 'array', 'SESSION_DRIVER' => 'array',
+        'MAIL_MAILER' => 'array', 'CACHE_STORE' => 'array', 'SESSION_DRIVER' => 'file',
         'QUEUE_CONNECTION' => 'sync', 'BROADCAST_CONNECTION' => 'null',
     ] as $key => $value) {
         putenv($key.'='.$value);
@@ -41,7 +42,11 @@ function marketplaceBrowserApp(bool $initialize = false): Application
     $app->useEnvironmentPath($directory);
     $app->make(Kernel::class)->bootstrap();
     $app->make(Vite::class)->useHotFile($directory.'/unused-hot');
-    config(['inertia.ssr.enabled' => false]);
+    config([
+        'inertia.ssr.enabled' => false,
+        'session.files' => $directory.'/sessions',
+        'filesystems.disks.local.root' => $directory.'/storage',
+    ]);
     Http::preventStrayRequests();
     Mail::fake();
     Notification::fake();

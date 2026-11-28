@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\Marketplace\PublisherNames;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Models\AgentMandate;
 use App\Models\Listing;
@@ -18,7 +19,7 @@ use Illuminate\Support\Facades\Http;
 /** @return array<string, array<object>> */
 function recoveryRows(string $connection): array
 {
-    return collect(['migrations', 'users', 'teams', 'team_members', 'team_invitations', 'publishers', 'property_assets', 'agent_mandates', 'listings', 'listing_revisions'])
+    return collect(['migrations', 'users', 'teams', 'team_members', 'team_invitations', 'publishers', 'property_assets', 'agent_mandates', 'listings', 'listing_revisions', 'publisher_name_reviewers', 'publisher_name_requests', 'publisher_audit_events'])
         ->mapWithKeys(fn (string $table) => [$table => DB::connection($connection)->table($table)->orderBy('id')->get()->all()])->all();
 }
 
@@ -58,6 +59,8 @@ test('a SQLite backup restores approved snapshots and ownership without changing
         TeamInvitation::factory()->create(['team_id' => $team->id, 'invited_by' => $owner->id, 'email' => 'recovery@example.test']);
         $publisher = Publisher::factory()->approved()->create(['user_id' => $owner->id]);
         $delegate = Publisher::factory()->approved()->create(['user_id' => $agent->id]);
+        $source->table('publisher_name_reviewers')->insert(['publisher_id' => $publisher->id, 'user_id' => $agent->id]);
+        app(PublisherNames::class)->request($owner, 'PRIVATE-RECOVERY-NAME');
         $asset = PropertyAsset::factory()->create(['publisher_id' => $publisher->id]);
         AgentMandate::factory()->create(['property_asset_id' => $asset->id, 'publisher_id' => $delegate->id, 'revoked_at' => now()]);
         $listing = Listing::factory()->create(['property_asset_id' => $asset->id]);

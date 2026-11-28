@@ -12,7 +12,7 @@ export type PublicListing = {
     bathrooms: number | null;
     size: string | null;
     size_unit: string | null;
-    media: never[];
+    media: { url: string; alt: string }[];
     publisher_display_name: string | null;
 };
 export type MarketplaceMetadata = {

@@ -1,10 +1,15 @@
 <?php
 
+use App\Actions\Marketplace\PublisherNames;
 use App\Models\Listing;
 use App\Models\ListingRevision;
 use App\Models\PropertyAsset;
 use App\Models\Publisher;
+use App\Models\User;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 require __DIR__.'/bootstrap-marketplace.php';
 marketplaceBrowserApp(initialize: true);
@@ -50,14 +55,27 @@ foreach ([
 ] as $fixture) {
     $asset = $fixture['category'] === 'house' ? $assets[0] : $assets[16];
     $listing = Listing::factory()->for($asset)->create();
+    $cover = (string) Str::uuid();
+    [$filename, $alt] = $fixture['category'] === 'house'
+        ? ['family-house.png', 'Illustrative house with a landscaped entrance']
+        : ['land-plot.png', 'Illustrative open plot bordered by trees'];
+    Storage::disk('local')->put('listing-covers/'.$cover, file_get_contents(resource_path('js/assets/prototype/'.$filename)));
     $revision = ListingRevision::factory()->for($listing)->create([
         ...array_intersect_key($fixture, array_flip(['title', 'description', 'category', 'purpose', 'city', 'area', 'price_units', 'size', 'bedrooms', 'bathrooms'])),
         'currency' => 'NGN', 'rental_period' => $fixture['period'], 'size_unit' => 'square metres', 'approved_at' => now()->subMinutes(3),
+        'cover_image_id' => $cover, 'cover_image_alt' => $alt,
     ]);
     $listing->forceFill(['public_revision_id' => $revision->id])->save();
     unset($fixture['price_units']);
-    $fixtures['matrix'][] = ['reference' => $listing->public_id, ...$fixture];
+    $fixtures['matrix'][] = ['reference' => $listing->public_id, 'cover' => route('marketplace.cover', [$listing->public_id, $cover], false), 'cover_alt' => $alt, ...$fixture];
 }
 $fixtures['dual_assets'] = ['house' => $assets[0]->id, 'land' => $assets[16]->id];
+$reviewer = User::factory()->create(['email' => 'reviewer-workflow@example.test']);
+$publisherUser = $unapprovedNamePublisher->user;
+$publisherUser->update(['email' => 'publisher-workflow@example.test']);
+DB::table('publisher_name_reviewers')->insert(['publisher_id' => $unapprovedNamePublisher->id, 'user_id' => $reviewer->id]);
+$original = 'PRIVATE ORIGINAL BROWSER PROPOSAL';
+app(PublisherNames::class)->request($publisherUser, $original);
+$fixtures['name_review'] = ['publisher' => $unapprovedNamePublisher->id, 'reviewer' => $reviewer->id, 'email' => $reviewer->email, 'original' => $original, 'replacement' => 'PRIVATE UPDATED BROWSER PROPOSAL'];
 file_put_contents(getenv('SEESPACE_BROWSER_DIRECTORY').'/fixtures.json', json_encode($fixtures, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR));
 echo json_encode($fixtures, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR).PHP_EOL;

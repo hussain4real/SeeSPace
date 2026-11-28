@@ -64,6 +64,24 @@ test('rejection and invalid decisions never change public names', function () {
     $this->assertDatabaseHas('publisher_name_requests', ['id' => $id, 'status' => 'rejected']);
 });
 
+test('a stale browser review returns to the current request with a decision error', function () {
+    $publisher = Publisher::factory()->approved()->create();
+    $reviewer = nameReviewer($publisher);
+    $original = requestName($this, $publisher, 'Superseded proposal');
+    $current = requestName($this, $publisher, 'Current proposal');
+    $reviewPage = route('publisher.display-name.review', $publisher->id);
+
+    $this->actingAs($reviewer)
+        ->from($reviewPage)
+        ->post(route('publisher.name-requests.review', [$publisher->id, $original]), ['decision' => 'approve'])
+        ->assertRedirect($reviewPage)
+        ->assertSessionHasErrors(['decision' => 'This request has changed. Review the current proposal before deciding.']);
+
+    $this->get($reviewPage)->assertOk()->assertSee('Current proposal')->assertDontSee('Superseded proposal');
+    $this->assertDatabaseHas('publisher_name_requests', ['id' => $current, 'status' => 'pending']);
+    expect($publisher->refresh()->approved_display_name)->toBeNull();
+});
+
 test('unapproved publishers and invalid names cannot create requests', function () {
     $publisher = Publisher::factory()->create();
     $this->actingAs($publisher->user)->postJson(route('publisher.name-requests.store'), ['name' => 'New name'])->assertNotFound();
@@ -72,6 +90,23 @@ test('unapproved publishers and invalid names cannot create requests', function 
         $this->postJson(route('publisher.name-requests.store'), ['name' => $name])->assertUnprocessable();
     }
     $this->assertDatabaseCount('publisher_name_requests', 0);
+});
+
+test('account closure preserves earlier withdrawal and revocation dates', function () {
+    $this->freezeSecond();
+    $revokedAt = now()->subDays(2);
+    $withdrawnAt = now()->subDay();
+    $publisher = Publisher::factory()->approved()->create(['revoked_at' => $revokedAt]);
+    $asset = PropertyAsset::factory()->for($publisher)->create();
+    $withdrawn = Listing::factory()->for($asset)->create(['withdrawn_at' => $withdrawnAt]);
+    $active = Listing::factory()->for($asset)->create();
+
+    app(DeleteAccount::class)->handle($publisher->user);
+
+    expect($publisher->refresh()->revoked_at->equalTo($revokedAt))->toBeTrue();
+    expect($withdrawn->refresh()->withdrawn_at->equalTo($withdrawnAt))->toBeTrue();
+    expect($active->refresh()->withdrawn_at->equalTo(now()))->toBeTrue();
+    $this->assertDatabaseHas('publisher_audit_events', ['publisher_id' => $publisher->id, 'event' => 'account_closed']);
 });
 
 test('account closure withdraws only owned inventory cancels pending names and retains private audit', function () {
@@ -146,6 +181,9 @@ test('profile settings only advertise publisher name management to approved publ
     $this->actingAs($user)->get(route('profile.edit'))->assertInertia(fn ($page) => $page->where('canManagePublisherName', false));
     $publisher = Publisher::factory()->approved()->create(['user_id' => $user->id]);
     $this->get(route('profile.edit'))->assertInertia(fn ($page) => $page->where('canManagePublisherName', true));
+    $user->forceFill(['email_verified_at' => null])->save();
+    $this->get(route('profile.edit'))->assertInertia(fn ($page) => $page->where('canManagePublisherName', false));
+    $user->forceFill(['email_verified_at' => now()])->save();
     $publisher->forceFill(['revoked_at' => now()])->save();
     $this->get(route('profile.edit'))->assertInertia(fn ($page) => $page->where('canManagePublisherName', false));
 });

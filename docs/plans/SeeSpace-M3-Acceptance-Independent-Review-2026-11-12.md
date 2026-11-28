@@ -21,16 +21,16 @@ No new authorization, disclosure, data-preservation or selected-detail regressio
 
 All commands ran against the exact candidate in the isolated worktree, using copied locked dependencies (no install/update scripts), Herd PHP 8.6 RC5, Laravel 13.42.0, Inertia Laravel 3.7.0 and Pest 5.3.5. Reflection confirmed the autoloader resolved application classes from this worktree, not the original checkout. An empty ignored test `.env` and explicit testing environment used SQLite memory/temporary files, array session/cache/mail and fake external services. Browser fixtures used a fresh disposable directory and isolated Chrome profile on loopback; the server was stopped afterward.
 
-| Check | Local result |
-| --- | --- |
-| Two new feature-test files | **24 passed / 892 assertions** |
-| Full Pest suite | **264 passed / 2,121 assertions** |
-| Populated browser suite | **6 passed**, including 12 matrix journeys; no captured Runtime exceptions |
-| Frontend formatting/lint | **118 files formatted, 99 linted; no warnings/errors** |
-| TypeScript and production asset build | **Passed** in the isolated worktree |
-| Pint, three changed PHP files | **Passed**, no source changes |
+| Check                                 | Local result                                                                 |
+| ------------------------------------- | ---------------------------------------------------------------------------- |
+| Two new feature-test files            | **24 passed / 892 assertions**                                               |
+| Full Pest suite                       | **264 passed / 2,121 assertions**                                            |
+| Populated browser suite               | **6 passed**, including 12 matrix journeys; no captured Runtime exceptions   |
+| Frontend formatting/lint              | **118 files formatted, 99 linted; no warnings/errors**                       |
+| TypeScript and production asset build | **Passed** in the isolated worktree                                          |
+| Pint, three changed PHP files         | **Passed**, no source changes                                                |
 | Configured PHPStan, serial debug mode | **Passed, zero errors**; optional PHP8.6 turbo-extension ABI warning remains |
-| Diff/patch/worktree | **Passed**; review tree unchanged |
+| Diff/patch/worktree                   | **Passed**; review tree unchanged                                            |
 
 Evidence directory: `/tmp/seespace-m3-acceptance-review/evidence/`. Browser observations record 12 journeys at the three widths; mobile land-rent detail and tablet house-sale results were visually inspected. No overflow was detected. These screenshots are synthetic fixture evidence, not live inventory. No actual-site browser rerun was needed for the tests/docs-only delta; the previous homepage run remains historical evidence. The separately claimed author focused run (219 / 1,918) was not repeated as a separate command; the independent full suite includes those tests. Configured PHPStan does not statically analyze Pest closures or browser scripts. No new MySQL/production-engine concurrency tests ran; SQLite remains the approved development/test default.
 

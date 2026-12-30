@@ -27,7 +27,8 @@ yarn-error.log
 /.nova
 /.vscode
 /.zed
-/.agents
+/.agents/*
+!/.agents/environment.json
 /.amp
 /.claude
 /.codex

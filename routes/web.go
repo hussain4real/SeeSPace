@@ -6,13 +6,9 @@ import (
 	"go.laravel.com/config"
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
-
-	"app/handlers/welcome"
 )
 
 func Web(route *routing.Router, cfg *config.Config) {
-	route.Get("/", welcome.Show)
-
 	registerAuthRoutes(route, cfg)
 	registerSettingsRoutes(route, cfg)
 	registerTeamRoutes(route, cfg)

@@ -15,26 +15,68 @@ jobs:
   ci:
     runs-on: ubuntu-latest
 
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: seespace
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    env:
+      APP_ENV: testing
+      DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/seespace
+
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Setup PHP
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+      - name: Setup Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          php-version: '8.6'
-          tools: composer:v2
-          coverage: none
+          go-version: '1.27'
 
       - name: Setup Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '22'
+          cache: npm
 
-      - name: Setup Application
-        run: composer setup
+      - name: Download Go modules
+        run: go mod download
 
-      - name: Run CI Checks
-        run: composer ci:check
+      - name: Generate application key
+        run: |
+          app_key="$(go run . key:generate --show)"
+          echo "::add-mask::${app_key}"
+          echo "APP_KEY=${app_key}" >> "$GITHUB_ENV"
+
+      - name: Install frontend dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Check frontend formatting and lint
+        run: npm run check
+
+      - name: Typecheck frontend
+        run: npm run types:check
+
+      - name: Build frontend assets
+        run: npm run build
+
+      - name: Vet Go code
+        run: go vet ./...
+
+      - name: Run database migrations
+        run: go run . migrate
+
+      - name: Run test suite
+        run: go test -count=1 ./...

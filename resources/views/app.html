@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="color-scheme" content="light dark">
+        <script>
+            (function () {
+                try {
+                    var stored = localStorage.getItem('appearance');
+                    if (stored !== 'light' && stored !== 'dark' && stored !== 'system') {
+                        var match = document.cookie.match(/(?:^|;\s*)appearance=(light|dark|system)(?:;|$)/);
+                        stored = match ? match[1] : 'system';
+                    }
+                    var meta = document.querySelector('meta[name="color-scheme"]');
+                    var isDark =
+                        stored === 'dark' ||
+                        (stored === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                    if (meta) {
+                        meta.content = stored === 'light' || stored === 'dark' ? stored : 'light dark';
+                    }
+                    document.documentElement.classList.toggle('dark', isDark);
+                } catch (_e) {}
+            })();
+        </script>
+        <style>
+            html {
+                background-color: oklch(1 0 0);
+            }
+            html.dark {
+                background-color: oklch(0.145 0 0);
+            }
+        </style>
+        <link rel="icon" href="/favicon.ico" sizes="any">
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+        <link rel="preconnect" href="https://fonts.bunny.net">
+        <link rel="stylesheet" href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600|instrument-serif:400,400i">
+        {{viteReactRefresh}}
+        {{vite "resources/js/app.tsx" (print "resources/js/pages/" .Component ".tsx")}}
+        {{.Head}}
+    </head>
+    <body class="font-sans antialiased">
+        {{.Body}}
+    </body>
+</html>

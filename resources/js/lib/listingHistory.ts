@@ -1,25 +1,47 @@
-import { router } from '@inertiajs/vue3';
-import { readonly, ref } from 'vue';
-import { home } from '@/routes';
-import { index, show } from '@/routes/marketplace';
-import { displayName } from '@/routes/publisher';
-import { review } from '@/routes/publisher/display-name';
+import { router } from '@inertiajs/react';
+import { useSyncExternalStore } from 'react';
+import { home, marketplaceRoutes, publisherRoutes } from '@/lib/routes';
 
-const discoveryStatus = ref<'current' | 'refreshing' | 'unavailable'>(
-    'current',
-);
-export const discoveryHistoryStatus = readonly(discoveryStatus);
+export type DiscoveryHistoryStatus = 'current' | 'refreshing' | 'unavailable';
+
+let currentStatus: DiscoveryHistoryStatus = 'current';
+let initialized = false;
+const listeners = new Set<() => void>();
+
+function setStatus(next: DiscoveryHistoryStatus): void {
+    if (currentStatus === next) {
+        return;
+    }
+
+    currentStatus = next;
+    listeners.forEach((listener) => listener());
+}
+
+function subscribe(listener: () => void): () => void {
+    listeners.add(listener);
+    return () => {
+        listeners.delete(listener);
+    };
+}
+
+export function getDiscoveryHistoryStatus(): DiscoveryHistoryStatus {
+    return currentStatus;
+}
+
+export function useDiscoveryHistoryStatus(): DiscoveryHistoryStatus {
+    return useSyncExternalStore(subscribe, getDiscoveryHistoryStatus, () => 'current');
+}
 
 export function refreshDiscoveryHistory(): void {
-    discoveryStatus.value = 'refreshing';
+    setStatus('refreshing');
     router.reload({
         only: ['listings', 'pagination'],
         onSuccess: () => {
-            discoveryStatus.value = 'current';
+            setStatus('current');
         },
         onFinish: () => {
-            if (discoveryStatus.value === 'refreshing') {
-                discoveryStatus.value = 'unavailable';
+            if (currentStatus === 'refreshing') {
+                setStatus('unavailable');
             }
         },
         onHttpException: () => false,
@@ -28,63 +50,53 @@ export function refreshDiscoveryHistory(): void {
 }
 
 export function initializeListingHistory(): void {
-    if (typeof window === 'undefined') {
+    if (typeof window === 'undefined' || initialized) {
         return;
     }
 
+    initialized = true;
+
     const marker = '__history_route_parameter__';
-    const pathname = (url: string) => {
-        const path =
-            new URL(url, window.location.origin).pathname.replace(/\/+$/, '') ||
-            '/';
+    const pathname = (url: string): string => {
+        const path = new URL(url, window.location.origin).pathname.replace(/\/+$/, '') || '/';
         try {
             return decodeURIComponent(path);
         } catch {
             return path;
         }
     };
-    const patterns = [show.url(marker), review.url(marker)].map((url) =>
+
+    const patterns = [marketplaceRoutes.show(marker), publisherRoutes.displayNameReview(marker)].map((url) =>
         pathname(url).split(marker),
     );
-    const requiresFreshPage = (path: string) =>
-        path === pathname(displayName.url()) ||
-        patterns.some(([prefix, suffix]) => {
-            const parameter = path.slice(
-                prefix.length,
-                path.length - suffix.length,
-            );
-            return (
-                path.startsWith(prefix) &&
-                path.endsWith(suffix) &&
-                !!parameter &&
-                !parameter.includes('/')
-            );
-        });
-    const isDiscovery = (path: string) =>
-        path === pathname(home.url()) || path === pathname(index.url());
 
-    const currentPath = () => pathname(window.location.href);
+    const requiresFreshPage = (path: string): boolean =>
+        path === pathname(publisherRoutes.displayName()) ||
+        patterns.some(([prefix, suffix]) => {
+            if (!prefix || suffix === undefined) {
+                return false;
+            }
+            const parameter = path.slice(prefix.length, path.length - suffix.length);
+            return path.startsWith(prefix) && path.endsWith(suffix) && !!parameter && !parameter.includes('/');
+        });
+
+    const isDiscovery = (path: string): boolean =>
+        path === pathname(home()) || path === pathname(marketplaceRoutes.index());
+
+    const currentPath = (): string => pathname(window.location.href);
     const restoredDocument = performance
         .getEntriesByType('navigation')
-        .some(
-            (entry) =>
-                entry instanceof PerformanceNavigationTiming &&
-                entry.type === 'back_forward',
-        );
+        .some((entry) => entry instanceof PerformanceNavigationTiming && entry.type === 'back_forward');
+
     if (restoredDocument && requiresFreshPage(currentPath())) {
-        // Use the new document's server response instead of the previous Inertia snapshot.
         window.history.replaceState(null, '');
     }
 
     router.on('navigate', ({ detail: { page, type } }) => {
-        if (
-            type === 'history' &&
-            (page.component === 'marketplace/Home' ||
-                page.component === 'marketplace/Index')
-        ) {
+        if (type === 'history' && (page.component === 'marketplace/Home' || page.component === 'marketplace/Index')) {
             refreshDiscoveryHistory();
         } else {
-            discoveryStatus.value = 'current';
+            setStatus('current');
         }
     });
 
@@ -98,8 +110,12 @@ export function initializeListingHistory(): void {
         },
         true,
     );
+
     window.addEventListener('pageshow', (event) => {
-        if (!event.persisted) return;
+        if (!event.persisted) {
+            return;
+        }
+
         const path = currentPath();
         if (requiresFreshPage(path)) {
             window.location.reload();

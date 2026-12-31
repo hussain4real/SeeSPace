@@ -1,0 +1,95 @@
+package models
+
+import (
+	"errors"
+	"strings"
+)
+
+var ErrReservedTeamName = errors.New("This team name is reserved and cannot be used.")
+
+func IsReservedTeamName(name string, extraPrefixes ...string) bool {
+	normalized := strings.ToLower(strings.TrimSpace(name))
+	if _, ok := reservedTeamNames[normalized]; ok {
+		return true
+	}
+	for _, prefix := range extraPrefixes {
+		if normalized == strings.ToLower(strings.TrimSpace(prefix)) {
+			return true
+		}
+	}
+
+	return false
+}
+
+func ValidateTeamName(name string, extraPrefixes ...string) error {
+	if IsReservedTeamName(name, extraPrefixes...) {
+		return ErrReservedTeamName
+	}
+
+	return nil
+}
+
+// reservedTeamNames combines HTTP status codes, reserved nouns, and the
+// application's first-segment static route prefixes...
+var reservedTeamNames = map[string]struct{}{
+	"300": {}, "302": {}, "400": {}, "401": {}, "402": {}, "403": {}, "404": {}, "405": {},
+	"406": {}, "407": {}, "408": {}, "409": {}, "410": {}, "411": {}, "412": {}, "413": {},
+	"414": {}, "415": {}, "416": {}, "417": {}, "418": {}, "419": {}, "420": {}, "421": {},
+	"422": {}, "423": {}, "424": {}, "425": {}, "426": {}, "427": {}, "428": {}, "429": {},
+	"430": {}, "431": {}, "500": {}, "501": {}, "502": {}, "503": {}, "504": {}, "505": {},
+	"506": {}, "507": {}, "508": {}, "509": {}, "510": {}, "511": {}, "693": {}, "694": {},
+	"695": {}, "900": {},
+	"about": {}, "account": {}, "accounts": {}, "accountspayable": {}, "accounts-payable": {},
+	"accountsreceivable": {}, "accounts-receivable": {}, "admin": {}, "advisories": {},
+	"anonymous": {}, "any": {}, "api": {}, "app": {}, "apps": {}, "attributes": {}, "auth": {},
+	"billing": {}, "bills": {}, "blob": {}, "blog": {}, "bounty": {}, "branches": {},
+	"business": {}, "businesses": {}, "cache": {}, "careers": {}, "case-studies": {},
+	"categories": {}, "central": {}, "certification": {}, "changelog": {}, "chat": {},
+	"cla": {}, "claim": {}, "claims": {}, "cloud": {}, "codereview": {}, "code-review": {},
+	"code-reviews": {}, "collection": {}, "collections": {}, "comments": {}, "commit": {},
+	"commits": {}, "companies": {}, "compare": {}, "confirm-password": {}, "contact": {},
+	"contributing": {}, "cookbook": {}, "copilot": {}, "coupons": {}, "customer": {},
+	"customer-stories": {}, "customers": {}, "dashboard": {}, "dashboard-feed": {},
+	"dashboards": {}, "delete": {}, "deploy": {}, "design": {}, "design-prototype": {},
+	"develop": {}, "developer": {}, "diff": {}, "discover": {}, "discussions": {},
+	"downloads": {}, "downtime": {}, "editor": {}, "editors": {}, "edu": {}, "education": {},
+	"email": {}, "enterprise": {}, "events": {}, "explore": {}, "featured": {}, "features": {},
+	"files": {}, "fixtures": {}, "forgot-password": {}, "forked": {}, "fraud": {}, "garage": {},
+	"gist": {}, "gists": {}, "graphs": {}, "groups": {}, "guide": {}, "guides": {}, "help": {},
+	"help-wanted": {}, "home": {}, "hooks": {}, "hosting": {}, "hovercards": {},
+	"identity": {}, "images": {}, "inbox": {}, "index": {}, "individual": {}, "info": {},
+	"integration": {}, "interfaces": {}, "introduction": {}, "invalid-email-address": {},
+	"investors": {}, "invitations": {}, "invoice": {}, "invoices": {}, "issues": {}, "jobs": {},
+	"join": {}, "journal": {}, "journals": {}, "lab": {}, "labs": {}, "languages": {},
+	"launch": {}, "layouts": {}, "learn": {}, "legal": {}, "library": {}, "linux": {},
+	"listings": {}, "lists": {}, "livewire": {}, "login": {}, "logos": {}, "logout": {},
+	"mac": {}, "maintenance": {}, "malware": {}, "man": {}, "mariadb": {}, "marketing": {},
+	"marketplace": {}, "mention": {}, "mentioned": {}, "mentioning": {}, "mentions": {},
+	"migrating": {}, "milestones": {}, "mine": {}, "mirrors": {}, "mobile": {}, "mysql": {},
+	"n8n": {}, "navigation": {}, "network": {}, "network-rules": {}, "new": {}, "news": {},
+	"none": {}, "nonprofit": {}, "nonprofits": {}, "notices": {}, "notifications": {},
+	"oauth": {}, "offer": {}, "open-source": {}, "org": {}, "organisations": {},
+	"organizations": {}, "orgs": {}, "pages": {}, "partners": {}, "pay": {}, "payable": {},
+	"payments": {}, "percona": {}, "personal": {}, "plans": {}, "plugins": {}, "popular": {},
+	"popularity": {}, "posts": {}, "postgres": {}, "postgresql": {}, "press": {}, "preview": {},
+	"pricing": {}, "professional": {}, "projects": {}, "publisher": {}, "pulls": {}, "raw": {},
+	"readme": {}, "recommendations": {}, "receivable": {}, "redeem": {}, "register": {},
+	"releases": {}, "render": {}, "reply": {}, "repositories": {}, "reset-password": {},
+	"resources": {}, "restore": {}, "revert": {}, "review": {}, "reviews": {}, "sanctum": {},
+	"save-net-neutrality": {}, "saved": {}, "scraping": {}, "search": {}, "security": {},
+	"services": {}, "sessions": {}, "settings": {}, "shareholders": {}, "shop": {},
+	"showcases": {}, "signin": {}, "sign-in": {}, "signup": {}, "sign-up": {}, "site": {},
+	"sitemap.xml": {}, "socials": {}, "spam": {}, "sponsors": {}, "ssh": {}, "staff": {},
+	"starred": {}, "stars": {}, "start": {}, "static": {}, "status": {}, "statuses": {},
+	"storage": {}, "store": {}, "stories": {}, "stripe": {}, "styleguide": {},
+	"subscriptions": {}, "suggest": {}, "suggestion": {}, "suggestions": {}, "support": {},
+	"suspended": {}, "suspension": {}, "talks": {}, "teach": {}, "teacher": {},
+	"teachers": {}, "teaching": {}, "team": {}, "teams": {}, "ten": {}, "terms": {},
+	"timeline": {}, "topic": {}, "topics": {}, "tos": {}, "tour": {}, "train": {},
+	"training": {}, "translations": {}, "tree": {}, "trending": {},
+	"two-factor-challenge": {}, "undefined": {}, "up": {}, "update": {}, "updates": {},
+	"upstash": {}, "username": {}, "users": {}, "visualization": {}, "watching": {},
+	"wiki": {}, "wikis": {}, "windows": {}, "works-with": {}, "www": {}, "www0": {},
+	"www1": {}, "www2": {}, "www3": {}, "www4": {}, "www5": {}, "www6": {}, "www7": {},
+	"www8": {}, "www9": {}, "zones": {},
+}

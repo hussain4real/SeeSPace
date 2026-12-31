@@ -1526,20 +1526,10 @@
     background: linear-gradient(180deg, #124c3220, #073723e8 60%, #073723);
 }
 .prototype .neighbourhood-land::before {
-    background: linear-gradient(
-        110deg,
-        #294419f5 15%,
-        #365627e8 70%,
-        #45682e80
-    );
+    background: linear-gradient(110deg, #294419f5 15%, #365627e8 70%, #45682e80);
 }
 .prototype .neighbourhood-card:not(:first-child).neighbourhood-homes::before {
-    background: linear-gradient(
-        110deg,
-        #0c4937f5 15%,
-        #17533de8 70%,
-        #25694760
-    );
+    background: linear-gradient(110deg, #0c4937f5 15%, #17533de8 70%, #25694760);
 }
 .prototype .neighbourhood-copy {
     display: flex;

@@ -1,11 +1,16 @@
 package marketplace
 
 import (
+	"bytes"
+	"context"
 	"encoding/json/jsontext"
 	"encoding/json/v2"
+	"fmt"
 	"html/template"
 	"net/http"
+	"regexp"
 	"strings"
+	"time"
 
 	"go.laravel.com/config"
 	"go.laravel.com/inertia"
@@ -15,19 +20,24 @@ import (
 )
 
 const (
-	headerInertia  = "X-Inertia"
-	headerVersion  = "X-Inertia-Version"
-	headerLocation = "X-Inertia-Location"
-	noStoreHeader  = "no-store, private"
+	headerInertia    = "X-Inertia"
+	headerVersion    = "X-Inertia-Version"
+	headerLocation   = "X-Inertia-Location"
+	noStoreHeader    = "no-store, private"
+	publicSSRTimeout = 5 * time.Second
 )
 
-var headEscape = strings.NewReplacer(
-	"&", "&amp;",
-	"<", "&lt;",
-	">", "&gt;",
-	`"`, "&quot;",
-	"'", "&#039;",
-).Replace
+var (
+	headEscape = strings.NewReplacer(
+		"&", "&amp;",
+		"<", "&lt;",
+		">", "&gt;",
+		`"`, "&quot;",
+		"'", "&#039;",
+	).Replace
+	publicInertiaKeyRe   = regexp.MustCompile(`^<[^>]*?\s(?:data-)?inertia=["']([^"']*)["']`)
+	publicTitleElementRe = regexp.MustCompile(`(?i)^<title(?:\s|>)`)
+)
 
 type pageMetadata struct {
 	Title       string `json:"title"`
@@ -40,6 +50,11 @@ type publicInertiaPage struct {
 	Props     map[string]any `json:"props"`
 	URL       string         `json:"url"`
 	Version   string         `json:"version"`
+}
+
+type publicSSRPage struct {
+	Head []string `json:"head"`
+	Body string   `json:"body"`
 }
 
 func renderPublicInertia(r *web.Request, status int, component, pageURL string, props map[string]any, meta *pageMetadata, noIndex bool) *web.Response {
@@ -79,15 +94,24 @@ func renderPublicInertia(r *web.Request, status int, component, pageURL string, 
 			WithHeader("Cache-Control", noStoreHeader)
 	}
 
-	headHTML := buildPublicHead(meta, noIndex)
-	bodyHTML := `<script data-page="app" type="application/json">` + string(encoded) + `</script><div id="app"></div>`
+	headTags := buildPublicHead(meta, noIndex)
+	ssr := renderPublicSSR(r, encoded)
+	var bodyHTML string
+	if ssr != nil {
+		headTags = mergePublicSSRHead(headTags, ssr.Head)
+		bodyHTML = ssr.Body
+	} else {
+		bodyHTML = `<script data-page="app" type="application/json">` + string(encoded) + `</script><div id="app"></div>`
+	}
+
 	rendered, err := view.Render(r, "app", inertia.Root{
 		Component: component,
 		Props:     props,
 		URL:       pageURL,
 		Version:   version,
-		Head:      template.HTML(headHTML),
+		Head:      template.HTML(strings.Join(headTags, "\n")),
 		Body:      template.HTML(bodyHTML),
+		SSR:       ssr != nil,
 	})
 	if err != nil {
 		return web.Fail(err)
@@ -98,6 +122,78 @@ func renderPublicInertia(r *web.Request, status int, component, pageURL string, 
 	return res.
 		WithHeader("Vary", headerInertia).
 		WithHeader("Cache-Control", noStoreHeader)
+}
+
+func renderPublicSSR(r *web.Request, encoded []byte) *publicSSRPage {
+	cfg := config.From(r).Inertia
+	if !cfg.SSR {
+		return nil
+	}
+
+	target := cfg.SSRURL + "/render"
+	if hot, ok := vite.From(r).HotURL(); ok {
+		target = hot + "/__inertia_ssr"
+	}
+
+	rendered, err := postPublicSSRPage(r.Context(), target, encoded)
+	if err != nil {
+		r.Report(fmt.Errorf("inertia: server-side rendering at %s failed, so the page renders in the browser: %w", target, err))
+		return nil
+	}
+
+	return rendered
+}
+
+func postPublicSSRPage(ctx context.Context, target string, encoded []byte) (*publicSSRPage, error) {
+	ctx, cancel := context.WithTimeout(ctx, publicSSRTimeout)
+	defer cancel()
+
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, target, bytes.NewReader(encoded))
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("Content-Type", "application/json")
+
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("the server answered %s", resp.Status)
+	}
+
+	var rendered *publicSSRPage
+	if err := json.UnmarshalRead(resp.Body, &rendered); err != nil {
+		return nil, err
+	}
+
+	return rendered, nil
+}
+
+func mergePublicSSRHead(tags, rendered []string) []string {
+	keys := map[string]bool{}
+	hasTitle := false
+	for _, tag := range tags {
+		if publicTitleElementRe.MatchString(tag) {
+			hasTitle = true
+		}
+		if match := publicInertiaKeyRe.FindStringSubmatch(tag); match != nil && match[1] != "" {
+			keys[match[1]] = true
+		}
+	}
+
+	for _, element := range rendered {
+		if hasTitle && publicTitleElementRe.MatchString(element) {
+			continue
+		}
+		if match := publicInertiaKeyRe.FindStringSubmatch(element); match != nil && match[1] != "" && keys[match[1]] {
+			continue
+		}
+		tags = append(tags, element)
+	}
+
+	return tags
 }
 
 func renderPublicNotFound(r *web.Request) *web.Response {
@@ -127,7 +223,7 @@ func renderPublicInvalidFilters(r *web.Request, filterErrors []string) *web.Resp
 	)
 }
 
-func buildPublicHead(meta *pageMetadata, noIndex bool) string {
+func buildPublicHead(meta *pageMetadata, noIndex bool) []string {
 	var tags []string
 	title := "SeeSpace"
 	if meta != nil && meta.Title != "" {
@@ -150,7 +246,7 @@ func buildPublicHead(meta *pageMetadata, noIndex bool) string {
 		)
 	}
 
-	return strings.Join(tags, "\n")
+	return tags
 }
 
 func canonicalURL(r *web.Request, path string) string {

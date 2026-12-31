@@ -31,8 +31,8 @@ type PublicListing struct {
 	City                 string               `json:"city"`
 	Area                 string               `json:"area"`
 	Price                PublicListingPrice   `json:"price"`
-	Bedrooms             *int16               `json:"bedrooms"`
-	Bathrooms            *int16               `json:"bathrooms"`
+	Bedrooms             *int32               `json:"bedrooms"`
+	Bathrooms            *int32               `json:"bathrooms"`
 	Size                 *numeric.Decimal     `json:"size"`
 	SizeUnit             *string              `json:"size_unit"`
 	Media                []PublicListingMedia `json:"media"`
@@ -377,7 +377,7 @@ func Sitemap(r *web.Request) *web.Response {
 func toPublicListing(row models.PublicListingRow) PublicListing {
 	ref := row.PublicID.String()
 	urlPath := "/listings/" + ref
-	var bedrooms, bathrooms *int16
+	var bedrooms, bathrooms *int32
 	if row.Category == "house" {
 		bedrooms = row.Bedrooms
 		bathrooms = row.Bathrooms

@@ -426,13 +426,13 @@ func buildRevision(listingID int64, category string, submittedBy int64, form rev
 		return models.ListingRevision{}, web.Errorf(http.StatusUnprocessableEntity, "Invalid fixed-precision amount.")
 	}
 
-	var bedrooms, bathrooms *int16
+	var bedrooms, bathrooms *int32
 	if form.Bedrooms != nil {
-		v := int16(*form.Bedrooms)
+		v := *form.Bedrooms
 		bedrooms = &v
 	}
 	if form.Bathrooms != nil {
-		v := int16(*form.Bathrooms)
+		v := *form.Bathrooms
 		bathrooms = &v
 	}
 

@@ -17,7 +17,7 @@ var ListingRevision = factory.New(func(_ *factory.Faker) models.ListingRevision 
 		PriceUnits:   1250000,
 		Currency:     "NGN",
 		RentalPeriod: new("month"),
-		Bedrooms:     new(int16(2)),
-		Bathrooms:    new(int16(1)),
+		Bedrooms:     new(int32(2)),
+		Bathrooms:    new(int32(1)),
 	}
 }).For(Listing)

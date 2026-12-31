@@ -69,8 +69,8 @@ func createMarketplaceFoundationTables(ctx context.Context) error {
 		table.BigInteger("price_units")
 		table.String("currency").Length(3)
 		table.String("rental_period").Length(32).Nullable()
-		table.SmallInteger("bedrooms").Nullable()
-		table.SmallInteger("bathrooms").Nullable()
+		table.Integer("bedrooms").Nullable()
+		table.Integer("bathrooms").Nullable()
 		table.Decimal("size", 12, 2).Nullable()
 		table.String("size_unit").Length(32).Nullable()
 		table.Timestamp("approved_at").Nullable()
@@ -79,8 +79,8 @@ func createMarketplaceFoundationTables(ctx context.Context) error {
 		table.Check("listing_revisions_purpose_check", "purpose IN ('rent', 'sale')")
 		table.Check("listing_revisions_category_check", "category IN ('house', 'land')")
 		table.Check("listing_revisions_price_units_check", "price_units >= 0")
-		table.Check("listing_revisions_bedrooms_check", "bedrooms IS NULL OR bedrooms >= 0")
-		table.Check("listing_revisions_bathrooms_check", "bathrooms IS NULL OR bathrooms >= 0")
+		table.Check("listing_revisions_bedrooms_check", "bedrooms IS NULL OR (bedrooms >= 0 AND bedrooms <= 65535)")
+		table.Check("listing_revisions_bathrooms_check", "bathrooms IS NULL OR (bathrooms >= 0 AND bathrooms <= 65535)")
 		table.Index("approved_at", "id")
 	}); err != nil {
 		return err

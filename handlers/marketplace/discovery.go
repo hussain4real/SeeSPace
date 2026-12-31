@@ -57,8 +57,8 @@ type discoveryFilters struct {
 	MaxPriceUnit int64
 	HasMinPrice  bool
 	HasMaxPrice  bool
-	Bedrooms     int16
-	Bathrooms    int16
+	Bedrooms     int32
+	Bathrooms    int32
 	HasBedrooms  bool
 	HasBathrooms bool
 	Sort         string
@@ -253,7 +253,7 @@ func parseAndValidateDiscovery(r *web.Request) (discoveryFilters, *discoveryErro
 	return filters, nil
 }
 
-func parseFilterCount(value string) (int16, bool) {
+func parseFilterCount(value string) (int32, bool) {
 	if !positiveIntRe.MatchString(value) {
 		return 0, false
 	}
@@ -262,7 +262,7 @@ func parseFilterCount(value string) (int16, bool) {
 		return 0, false
 	}
 
-	return int16(n), true
+	return int32(n), true
 }
 
 func decodeCursor(encoded string, priceSort bool) (*decodedCursor, bool) {

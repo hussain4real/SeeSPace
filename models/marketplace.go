@@ -200,8 +200,8 @@ type ListingRevision struct {
 	PriceUnits    int64            `json:"price_units"`
 	Currency      string           `json:"currency"`
 	RentalPeriod  *string          `json:"rental_period"`
-	Bedrooms      *int16           `json:"bedrooms"`
-	Bathrooms     *int16           `json:"bathrooms"`
+	Bedrooms      *int32           `json:"bedrooms"`
+	Bathrooms     *int32           `json:"bathrooms"`
 	Size          *numeric.Decimal `json:"size"`
 	SizeUnit      *string          `json:"size_unit"`
 	ApprovedAt    *time.Time       `json:"approved_at"`
@@ -246,8 +246,8 @@ type PublicListingRow struct {
 	PriceUnits           int64            `db:"price_units"`
 	Currency             string           `db:"currency"`
 	RentalPeriod         *string          `db:"rental_period"`
-	Bedrooms             *int16           `db:"bedrooms"`
-	Bathrooms            *int16           `db:"bathrooms"`
+	Bedrooms             *int32           `db:"bedrooms"`
+	Bathrooms            *int32           `db:"bathrooms"`
 	Size                 *numeric.Decimal `db:"size"`
 	SizeUnit             *string          `db:"size_unit"`
 	ApprovedAt           time.Time        `db:"approved_at"`

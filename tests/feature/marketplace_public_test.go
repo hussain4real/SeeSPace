@@ -4,11 +4,14 @@ import (
 	"encoding/base64"
 	"encoding/json/v2"
 	"fmt"
+	"io"
 	"net/http"
+	"net/http/httptest"
 	"regexp"
 	"slices"
 	"sort"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 	"uuid"
@@ -426,8 +429,8 @@ func TestApprovedPricingPublicFilteringAndBasisValidation(t *testing.T) {
 		r.Category = "land"
 		r.Currency = "NGN"
 		r.RentalPeriod = nil
-		r.Bedrooms = new(int16(3))
-		r.Bathrooms = new(int16(2))
+		r.Bedrooms = new(int32(3))
+		r.Bathrooms = new(int32(2))
 		r.Size = new(numeric.MustParse("650.25"))
 		r.SizeUnit = new("sqm")
 	})
@@ -750,4 +753,209 @@ func extractReferences(items []any) []string {
 		out = append(out, item.(map[string]any)["reference"].(string))
 	}
 	return out
+}
+
+func TestRoomCountFilterBoundsDoNotOverflow(t *testing.T) {
+	client := tests.New(t)
+	ver := inertiaVersion(client)
+
+	publicFixture(client, func(r *models.ListingRevision) {
+		r.Category = "house"
+		r.Bedrooms = new(int32(2))
+		r.Bathrooms = new(int32(2))
+	})
+	high, _ := publicFixture(client, func(r *models.ListingRevision) {
+		r.Category = "house"
+		r.Bedrooms = new(int32(65535))
+		r.Bathrooms = new(int32(32768))
+	})
+
+	for _, query := range []string{
+		"category=house&bedrooms=65535",
+		"category=house&bedrooms=32768",
+		"category=house&bathrooms=32768",
+	} {
+		res := client.WithHeader("X-Inertia", "true").
+			WithHeader("X-Inertia-Version", ver).
+			Get("/listings?" + query).
+			AssertOK()
+		refs := extractReferences(extractInertiaPage(t, res, true)["props"].(map[string]any)["listings"].([]any))
+		if !slices.Equal(refs, []string{high.PublicID.String()}) {
+			t.Fatalf("query %q expected only %s, got %v", query, high.PublicID.String(), refs)
+		}
+	}
+
+	for _, query := range []string{
+		"category=house&bedrooms=65536",
+		"category=house&bathrooms=65536",
+	} {
+		client.GetJSON("/listings?"+query).
+			AssertStatus(http.StatusUnprocessableEntity).
+			AssertHeader("Cache-Control", "no-store, private")
+	}
+}
+
+func TestPublicMarketplaceSSRPreservesPrivacyAndHeadTags(t *testing.T) {
+	var (
+		mu       sync.Mutex
+		requests []map[string]any
+		mode     = "ok"
+	)
+	ssrServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/render" || r.Method != http.MethodPost {
+			http.Error(w, "unexpected route", http.StatusNotFound)
+			return
+		}
+		raw, _ := io.ReadAll(r.Body)
+		var envelope map[string]any
+		if err := json.Unmarshal(raw, &envelope); err != nil {
+			http.Error(w, "bad json", http.StatusBadRequest)
+			return
+		}
+
+		mu.Lock()
+		requests = append(requests, envelope)
+		currentMode := mode
+		mu.Unlock()
+
+		w.Header().Set("Content-Type", "application/json")
+		switch currentMode {
+		case "error":
+			http.Error(w, "ssr failure", http.StatusInternalServerError)
+		case "null":
+			_, _ = w.Write([]byte("null"))
+		default:
+			component := envelope["component"].(string)
+			resp := map[string]any{
+				"head": []string{
+					`<title data-inertia="">SSR Title Should Be Ignored</title>`,
+					`<title>Plain SSR Title Should Be Ignored</title>`,
+					`<meta inertia="description" name="description" content="SSR desc ignored">`,
+					`<meta data-inertia="canonical" name="canonical" content="https://ignored.example">`,
+					`<meta data-inertia="robots" name="robots" content="index,follow">`,
+					`<meta data-inertia="ssr-extra" name="theme-color" content="#126447">`,
+				},
+				"body": `<div id="app" data-ssr-component="` + component + `"><h1>SSR ` + component + `</h1></div>`,
+			}
+			encoded, _ := json.Marshal(resp)
+			_, _ = w.Write(encoded)
+		}
+	}))
+	defer ssrServer.Close()
+
+	client := tests.New(t, laraveltest.Env(map[string]string{
+		"INERTIA_SSR":     "true",
+		"INERTIA_SSR_URL": ssrServer.URL,
+	}))
+	listing, _ := publicFixture(client)
+	ver := inertiaVersion(client)
+
+	cases := []struct {
+		name      string
+		path      string
+		status    int
+		component string
+		noIndex   bool
+		propKeys  []string
+	}{
+		{"home", "/", http.StatusOK, "marketplace/Home", false, []string{"listings", "metadata"}},
+		{"index", "/listings", http.StatusOK, "marketplace/Index", false, []string{"listings", "pagination", "filters", "options", "metadata"}},
+		{"show", "/listings/" + listing.PublicID.String(), http.StatusOK, "marketplace/Show", false, []string{"listing", "metadata"}},
+		{"not found", "/listings/unknown", http.StatusNotFound, "marketplace/NotFound", true, []string{}},
+		{"invalid filters", "/listings?purpose=invalid", http.StatusUnprocessableEntity, "marketplace/InvalidFilters", true, []string{"filterErrors"}},
+	}
+
+	forbiddenTop := []string{"errors", "flash", "head", "auth", "teams"}
+	forbiddenProps := []string{"auth", "user", "teams", "currentTeam", "name", "sidebarOpen", "status", "errors", "flash", "head"}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			mu.Lock()
+			before := len(requests)
+			mu.Unlock()
+
+			res := client.Get(tc.path).
+				AssertStatus(tc.status).
+				AssertHeader("Cache-Control", "no-store, private").
+				AssertHeader("Vary", "X-Inertia").
+				AssertSee(`data-ssr-component="` + tc.component + `"`).
+				AssertSee(`<h1>SSR ` + tc.component + `</h1>`).
+				AssertSee(`<meta data-inertia="ssr-extra" name="theme-color" content="#126447">`).
+				AssertDontSee("SSR Title Should Be Ignored").
+				AssertDontSee("Plain SSR Title Should Be Ignored").
+				AssertDontSee(`<script data-page="app" type="application/json">`)
+
+			if tc.noIndex {
+				res.AssertSee(`<meta data-inertia="robots" name="robots" content="noindex">`).
+					AssertDontSee("index,follow")
+			} else {
+				res.AssertDontSee("SSR desc ignored").
+					AssertDontSee("https://ignored.example")
+			}
+
+			mu.Lock()
+			if len(requests) != before+1 {
+				mu.Unlock()
+				t.Fatalf("expected 1 SSR request for %s, got %d", tc.path, len(requests)-before)
+			}
+			sent := requests[len(requests)-1]
+			mu.Unlock()
+
+			if sent["component"] != tc.component {
+				t.Fatalf("SSR component mismatch: got %v want %s", sent["component"], tc.component)
+			}
+			for _, key := range forbiddenTop {
+				if _, exists := sent[key]; exists {
+					t.Fatalf("SSR envelope leaked top-level key %q: %v", key, sent)
+				}
+			}
+			props, _ := sent["props"].(map[string]any)
+			for _, key := range forbiddenProps {
+				if _, exists := props[key]; exists {
+					t.Fatalf("SSR props leaked key %q: %v", key, props)
+				}
+			}
+			if len(props) != len(tc.propKeys) {
+				t.Fatalf("SSR props mismatch: got %v want keys %v", props, tc.propKeys)
+			}
+			for _, key := range tc.propKeys {
+				if _, exists := props[key]; !exists {
+					t.Fatalf("SSR props missing key %q: %v", key, props)
+				}
+			}
+		})
+	}
+
+	// X-Inertia visits must skip the SSR server.
+	mu.Lock()
+	beforeInertia := len(requests)
+	mu.Unlock()
+	client.WithHeader("X-Inertia", "true").
+		WithHeader("X-Inertia-Version", ver).
+		Get("/listings").
+		AssertOK().
+		AssertHeader("Cache-Control", "no-store, private")
+	mu.Lock()
+	afterInertia := len(requests)
+	mu.Unlock()
+	if afterInertia != beforeInertia {
+		t.Fatalf("expected X-Inertia visit to skip SSR, got %d calls", afterInertia-beforeInertia)
+	}
+
+	// SSR 500 error and null body gracefully fall back to client mount.
+	for _, fallbackMode := range []string{"error", "null"} {
+		t.Run("fallback_"+fallbackMode, func(t *testing.T) {
+			mu.Lock()
+			mode = fallbackMode
+			mu.Unlock()
+
+			res := client.Get("/").
+				AssertOK().
+				AssertHeader("Cache-Control", "no-store, private").
+				AssertHeader("Vary", "X-Inertia").
+				AssertSee(`<div id="app"></div>`)
+			page := extractInertiaPage(t, res, false)
+			assertExactPropKeys(t, page, []string{"listings", "metadata"})
+		})
+	}
 }

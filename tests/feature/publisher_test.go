@@ -264,6 +264,8 @@ func TestForgedAuthorityAndInvalidRevisionPayloadsAreRejected(t *testing.T) {
 		{"overflow amount", map[string]any{"amount": "10000000000000"}, "amount"},
 		{"size without unit", map[string]any{"size": "120.50"}, "size_unit"},
 		{"unit without size", map[string]any{"size_unit": "sqm"}, "size"},
+		{"bedrooms overflow", map[string]any{"bedrooms": 65536}, "bedrooms"},
+		{"bathrooms overflow", map[string]any{"bathrooms": 65536}, "bathrooms"},
 	}
 
 	for _, tc := range cases {
@@ -294,8 +296,32 @@ func TestForgedAuthorityAndInvalidRevisionPayloadsAreRejected(t *testing.T) {
 		AssertStatus(http.StatusCreated)
 	client.AssertDatabaseHas("listing_revisions", db.Values{
 		"listing_id": listing.ID,
-		"bedrooms":   int16(0),
-		"bathrooms":  int16(0),
+		"bedrooms":   int32(0),
+		"bathrooms":  int32(0),
+	})
+
+	// High representable room counts (32768..65535) persist without narrowing negative.
+	client.ActingAs(&owner).
+		PostJSON("/publisher/assets/"+intToStr(asset.ID)+"/listings", revisionPayload(map[string]any{
+			"bedrooms":  65535,
+			"bathrooms": 32768,
+		})).
+		AssertStatus(http.StatusCreated)
+	client.AssertDatabaseHas("listing_revisions", db.Values{
+		"bedrooms":  int32(65535),
+		"bathrooms": int32(32768),
+	})
+
+	client.ActingAs(&owner).
+		PostJSON("/publisher/listings/"+intToStr(listing.ID)+"/revisions", revisionPayload(map[string]any{
+			"bedrooms":  32768,
+			"bathrooms": 65535,
+		})).
+		AssertStatus(http.StatusCreated)
+	client.AssertDatabaseHas("listing_revisions", db.Values{
+		"listing_id": listing.ID,
+		"bedrooms":   int32(32768),
+		"bathrooms":  int32(65535),
 	})
 
 	// Land submissions reject house counts and accept sale with explicit size/unit.
